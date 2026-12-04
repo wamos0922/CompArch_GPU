@@ -1,0 +1,28 @@
+# Build outputs
+main
+main.exe
+**/main
+**/main.exe
+*.exe
+*.exp
+*.lib
+*.obj
+*.o
+*.pdb
+*.ilk
+a.out
+
+# Profiler raw reports (large) - keep screenshots (PNG) instead
+*.nsys-rep
+*.ncu-rep
+*.qdrep
+*.sqlite
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+.ipynb_checkpoints/
+__pycache__/
