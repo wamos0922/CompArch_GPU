@@ -1,0 +1,25 @@
+Source: user-provided GPU_kernel_test (1).ipynb, received 2026-12-04.
+Extracted stored stdout only; no notebook code was executed during import.
+
+GPU and compiler:
+name, memory.total [MiB], driver_version, clocks.max.sm [MHz]
+Tesla T4, 15360 MiB, 580.82.07, 1590 MHz
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+
+OK: Tesla T4. Same GPU type as the rest of the team (free Colab).
+
+Benchmark (original label preserved):
+$ nvcc -O3 -arch=native -lineinfo -I /content/carch2026f -o "/content/work/bin_your_name" "/content/work/main.cu"
+  run 1: yours 15.889 ms, baseline 68.007 ms, PASS
+  run 2: yours 15.785 ms, baseline 68.194 ms, PASS
+  run 3: yours 15.911 ms, baseline 68.595 ms, PASS
+  run 4: yours 16.118 ms, baseline 68.767 ms, PASS
+  run 5: yours 15.999 ms, baseline 68.728 ms, PASS
+
+your-name: 15.911 ms (median of 5), baseline 68.595 ms, speedup 4.31x, PASS  [Tesla T4]
+Copy this line to the team chat:
+  your-name | Tesla T4 | 15.911 ms | 4.31x | PASS | runs 5
+
+Subsequent comparison-upload cell: KeyboardInterrupt while waiting in files.upload().
+No memory-check or profiler output is present.

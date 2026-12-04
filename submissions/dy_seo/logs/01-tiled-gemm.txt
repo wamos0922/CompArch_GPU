@@ -1,0 +1,41 @@
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.14.45
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+Building submissions\dy_seo\main.cu ...
+course\judge.cuh(264): warning #221-D: floating-point value does not fit in required floating-point type
+      double rel = bad ? ((float)(1e+300)) : max_err / std::max(max_ref, 1e-20);
+                          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+course\judge.cuh(264): warning #221-D: floating-point value does not fit in required floating-point type
+      double rel = bad ? ((float)(1e+300)) : max_err / std::max(max_ref, 1e-20);
+                          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+main.cu
+tmpxft_00003154_00000000-8_main.cudafe1.cpp
+   submissions\dy_seo\main.lib 라이브러리 및 submissions\dy_seo\main.exp 개체를 생성하고 있습니다.
+===== run 1 of 3 =====
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:   122.503 ms
+yours   :    21.884 ms  (5.60x)
+check   : PASS  (max rel err 2.27e-07, tolerance 1e-03)
+===== run 2 of 3 =====
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:   132.983 ms
+yours   :    28.311 ms  (4.70x)
+check   : PASS  (max rel err 2.27e-07, tolerance 1e-03)
+===== run 3 of 3 =====
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:   132.330 ms
+yours   :    27.630 ms  (4.79x)
+check   : PASS  (max rel err 3.41e-07, tolerance 1e-03)
+==========================================
+Take the median of the "yours" times above and add it to submissions\dy_seo\NOTES.md
