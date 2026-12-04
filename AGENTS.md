@@ -35,6 +35,7 @@ So when helping someone:
 - **Explain first, then code.** Each member writes a personal report, there's peer review, and they must answer questions in the presentation. Make sure they understand *why* a change is faster (DRAM traffic, coalescing, data reuse, occupancy, atomics, number of kernel launches).
 - Prefer **small steps** that each build, PASS and get timed, over a finished kernel in one go. Each step's time is useful evidence.
 - After each step remind them to: run it (`./scripts/run.sh <name>` or `scripts\run.bat <name>` on their own GPU, or the Colab notebook), check PASS, and add the result to the table in their `NOTES.md` with the environment name. Failed or slower attempts go in "What didn't work".
+- If they have no NVIDIA GPU (e.g. a Mac), point them to `colab/COLAB_GUIDE.md`.
 - If they run on a new machine, help them fill in `environments/_template.md` as `environments/<name>-<machine>.md`.
 - Times are only comparable on the **same GPU**. Speedup over the baseline measured in the same run is the number the course grades.
 - If a course rule is unclear, tell them to ask the TA on the LMS Q&A board instead of guessing.

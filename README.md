@@ -116,7 +116,7 @@ The Colab T4 is already described in [`environments/colab-t4.md`](environments/c
 
 ### 3. Build and run
 
-**Option A: Google Colab (common environment, no GPU needed).** Open [`colab/GPU_kernel_test.ipynb`](colab/GPU_kernel_test.ipynb) in Colab (File → Upload notebook, or open it from GitHub), set **Runtime → Change runtime type → T4 GPU**, and follow the cells.
+**Option A: Google Colab (common environment, no GPU needed).** Follow the step-by-step guide **[`colab/COLAB_GUIDE.md`](colab/COLAB_GUIDE.md)**. It uses the notebook [`colab/GPU_kernel_test.ipynb`](colab/GPU_kernel_test.ipynb) on a free T4 GPU.
 
 **Option B: your own NVIDIA GPU** (GTX 10-series or newer; see "Setting up your own GPU" below):
 
@@ -156,7 +156,7 @@ environments/           one file per machine we ran on (GPU specs, driver, CUDA,
   _template.md          copy this for each of your machines
   colab-t4.md           the common Colab environment
   demo-nitro-v.md       example of a filled-in environment file (made-up numbers)
-colab/                  GPU_kernel_test.ipynb: same test notebook for everyone, also compares all submissions
+colab/                  COLAB_GUIDE.md (how to run without a GPU) + GPU_kernel_test.ipynb (same notebook for everyone, also compares all submissions)
 scripts/                run.sh / run.bat: build + run one submission on your own GPU
 AGENTS.md               instructions for AI assistants
 ```
