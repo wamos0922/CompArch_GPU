@@ -8,7 +8,7 @@ Add a row every time you measure something meaningful. "Environment" = the file 
 
 | Date | Environment | What version (short) | Baseline (ms) | Mine (ms) | Speedup | PASS? |
 |---|---|---|---|---|---|---|
-| 12-04 | colab-t4 | naive (unchanged) | | | 1.00x | PASS |
+| 12-04 | colab-t4 | naive (unchanged) |67.056 ms |67.128 ms | 1.00x | PASS |
 | | | | | | | |
 
 **Best result so far:** _environment, time, speedup_
