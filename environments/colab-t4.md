@@ -34,4 +34,4 @@ Everyone: add a row when you run the unchanged naive code (or copy the `baseline
 
 | Date | Who | Baseline (ms) | Notes |
 |---|---|---|---|
-|2026.12.5 |YANG ZIYUN |67.128 ms | |
+|2026.12.4 |YANG ZIYUN |67.056 ms | |
