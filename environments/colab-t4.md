@@ -17,8 +17,8 @@ Fill in the exact lines the first time you run it (they can change when Colab up
 |---|---|
 | GPU line printed by the program | |
 | CUDA line printed by the program | |
-| `nvcc --version` | |
-| Date checked | |
+| `nvcc --version` |Cuda compilation tools, release 13.0, V13.0.88 |
+| Date checked |12.5 |
 
 ## Things to know
 
@@ -34,4 +34,4 @@ Everyone: add a row when you run the unchanged naive code (or copy the `baseline
 
 | Date | Who | Baseline (ms) | Notes |
 |---|---|---|---|
-| | | | |
+|2026.12.5 |YANG ZIYUN |67.128 ms | |
