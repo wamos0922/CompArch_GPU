@@ -15,8 +15,8 @@ Fill in the exact lines the first time you run it (they can change when Colab up
 
 | Item | Value |
 |---|---|
-| GPU line printed by the program | |
-| CUDA line printed by the program | |
+| GPU line printed by the program | Tesla T4 |
+| CUDA line printed by the program | driver 13.0, runtime 13.0 |
 | `nvcc --version` |Cuda compilation tools, release 13.0, V13.0.88 |
 | Date checked |12.5 |
 
