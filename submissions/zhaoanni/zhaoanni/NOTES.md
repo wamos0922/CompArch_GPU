@@ -1,0 +1,24 @@
+Phase 1 notes:
+Fill this in as you go. It's used in the comparison meeting, for your personal report, and for the presentation.
+
+Results
+Add a row every time you measure something meaningful. "Environment" = the file name in environments/ (e.g. colab-t4, haikal-nitro-v).
+
+Date	Environment	What version (short)	Baseline (ms)	Mine (ms)	Speedup	PASS?
+12-04	colab-t4	naive (unchanged)			1.00x	PASS
+Best result so far: environment, time, speedup
+
+What I did, per stage
+For each stage: the technique, why it should be faster, and the time effect if you know it (e.g. from timing with only that change, or from a profiler).
+
+Stage 1: matrix multiply
+Stage 2: gate
+Stage 3: row normalize
+Stage 4: column sum
+Fusion (combining kernels)
+Number of kernels in my run():
+What didn't work (and why I think so)
+Things I'd like to try next
+Sources and AI tools used
+The course requires citing everything: blogs, papers, code, AI tools (what you asked / used it for).
+
