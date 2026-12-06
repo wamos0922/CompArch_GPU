@@ -6,19 +6,17 @@ Fill this in as you go. It's used in the comparison meeting, for your personal r
 
 Add a row every time you measure something meaningful. "Environment" = the file name in `environments/` (e.g. `colab-t4`, `haikal-nitro-v`).
 
-**Nothing has been measured yet.** The rows below are to be filled in after running on Colab T4 (`colab/COLAB_GUIDE.md`).
-
 | Date | Environment | What version (short) | Baseline (ms) | Mine (ms) | Speedup | PASS? |
 |---|---|---|---|---|---|---|
-| 12-06 | colab-t4 | naive (unchanged) | | | 1.00x | |
-| 12-06 | colab-t4 | v1: 2 kernels (matmul+gate fused, rownorm+colsum fused) | | | | |
+| 12-06 | colab-t4 | naive (unchanged); baseline taken from the v1 run, naive not run separately | 67.797 | 67.797 (= baseline) | 1.00x | PASS |
+| 12-06 | colab-t4 | v1: 2 kernels (matmul+gate fused, rownorm+colsum fused) | 67.797 | 12.51 | 5.42x | PASS |
 
-**Best result so far:** _not measured yet_
+**Best result so far:** colab-t4 (Tesla T4), 12.51 ms, 5.42x, PASS (median of 5 runs; run times 12.501 to 12.519 ms)
 
 ## What I did, per stage
 
 For each stage: the technique, why it should be faster, and the time effect if you know it
-(e.g. from timing with only that change, or from a profiler). Time effects are not measured yet.
+(e.g. from timing with only that change, or from a profiler). So far only the whole v1 was timed (baseline 67.797 ms to 12.51 ms); the effect of each single change is not measured separately.
 
 ### Stage 1: matrix multiply
 
@@ -46,11 +44,11 @@ For each stage: the technique, why it should be faster, and the time effect if y
 
 ## What didn't work (and why I think so)
 
-- Nothing tried on a GPU yet.
+- Nothing yet: v1 passed on the first Colab run. Failed or slower attempts will go here.
 
 ## Things I'd like to try next
 
-- Measure v1 on the Colab T4 and record the numbers above.
+- Profile or time the kernels separately (e.g. the Nsight Systems cell in the Colab notebook) to see how the 12.51 ms splits between kernel 1 and kernel 2. The matmul is 2 x 16384 x 1024 x 1024 = 34.4 GFLOP, so 12.51 ms is about 2.7 TFLOPS: there should be room left.
 - If the matmul is still the bottleneck: larger tiles (e.g. 128x128 with 8x8 per thread), `float4` loads for the X tile, double buffering of the shared-memory tiles, tile-size tuning.
 - Check the effect of `K2_ROWS` (rows per block in kernel 2) on the number of atomics vs parallelism.
 
