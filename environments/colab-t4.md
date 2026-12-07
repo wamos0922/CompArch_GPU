@@ -35,4 +35,5 @@ Everyone: add a row when you run the unchanged naive code (or copy the `baseline
 
 | Date | Who | Baseline (ms) | Notes |
 |---|---|---|---|
+| 2026.12.4 | YANG ZIYUN | 67.056 | |
 | 12-06 | haikal | 67.797 | median of 5 runs, Tesla T4 (individual runs 67.432 to 68.417) |
