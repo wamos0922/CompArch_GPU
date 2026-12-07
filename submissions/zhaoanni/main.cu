@@ -57,124 +57,138 @@
 // ===========================================================================
 #include "judge.cuh"
 
-// ===================== Stage1 分块矩阵乘法（瓦片共享内存优化）=====================
-__global__ void gemm_tiled_kernel(const float* X, const float* W, float* Y) {
-    const int TILE = 16;
-    __shared__ float sX[TILE][TILE];
-    __shared__ float sW[TILE][TILE];
+// ---------------------------------------------------------------------------
+// 단계 1: 행렬 곱 / Stage 1: matrix multiply      Y = X * W
+// 출력 원소 하나당 스레드 하나. 각 스레드가 X의 한 행과 W의 한 열을
+// global memory에서 직접 읽어 1024번 곱하고 더합니다.
+// One thread per output element; each reads a row of X and a column of W.
+// ---------------------------------------------------------------------------
+const int TILE_WIDTH = 16;
+__global__ void gemm_kernel(const float* X, const float* W, float* Y)
+{
+    __shared__ float Xs[TILE_WIDTH][TILE_WIDTH];
+    __shared__ float Ws[TILE_WIDTH][TILE_WIDTH];
 
-    int row = blockIdx.y * TILE + threadIdx.y;
-    int col = blockIdx.x * TILE + threadIdx.x;
-    float acc = 0.0f;
+    int bx = blockIdx.x;
+    int by = blockIdx.y;
+    int tx = threadIdx.x;
+    int ty = threadIdx.y;
 
-    for (int kTile = 0; kTile < D / TILE; kTile++) {
-        // 往共享内存加载一小块
-        sX[threadIdx.y][threadIdx.x] = 0.0f;
-        sW[threadIdx.y][threadIdx.x] = 0.0f;
+    int row = by * TILE_WIDTH + ty;
+    int col = bx * TILE_WIDTH + tx;
 
-        int xk = kTile * TILE + threadIdx.x;
-        int wk = kTile * TILE + threadIdx.y;
-        if (row < N && xk < D) {
-            sX[threadIdx.y][threadIdx.x] = X[(size_t)row * D + xk];
-        }
-        if (wk < D && col < D) {
-            sW[threadIdx.y][threadIdx.x] = W[(size_t)wk * D + col];
-        }
+    float sum = 0.0f;
+
+    for (int t = 0; t < (D + TILE_WIDTH - 1) / TILE_WIDTH; t++)
+    {
+        if (row < N && (t * TILE_WIDTH + tx) < D)
+            Xs[ty][tx] = X[(size_t)row * D + t * TILE_WIDTH + tx];
+        else
+            Xs[ty][tx] = 0.0f;
+
+        if ((t * TILE_WIDTH + ty) < D && col < D)
+            Ws[ty][tx] = W[(size_t)(t * TILE_WIDTH + ty) * D + col];
+        else
+            Ws[ty][tx] = 0.0f;
+
         __syncthreads();
 
-        for (int k = 0; k < TILE; k++) {
-            acc += sX[threadIdx.y][k] * sW[k][threadIdx.x];
-        }
+        for (int k = 0; k < TILE_WIDTH; k++)
+            sum += Xs[ty][k] * Ws[k][tx];
+
         __syncthreads();
     }
-    if (row < N && col < D) {
-        Y[(size_t)row * D + col] = acc;
-    }
+
+    if (row < N && col < D)
+        Y[(size_t)row * D + col] = sum;
 }
 
-// ===================== Stage2 gate 合并版 =====================
+// ---------------------------------------------------------------------------
+// 단계 2: 게이트 / Stage 2: gate      Z = Y * sigmoid(Y + b)
+// 원소 하나당 스레드 하나. 원소마다 독립적인 계산입니다.
+// y / (1 + e^-(y+b)) 는 y * sigmoid(y + b) 와 같습니다.
+// One thread per element; every element is independent.
+// ---------------------------------------------------------------------------
 __global__ void gate_kernel(const float* Y, const float* b, float* Z) {
     size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
     if (e < ND) {
-        int j = (int)(e % D);
+        int j = (int)(e % D);  // 열 번호 / column index
         float y = Y[e];
-        float val = y / (1.0f + expf(-(y + b[j])));
-        Z[e] = val;
+        Z[e] = y / (1.0f + expf(-(y + b[j])));
     }
 }
 
-// ===================== Stage3a 行最大值 =====================
+// ---------------------------------------------------------------------------
+// 단계 3-1: 행별 최댓값 / Stage 3a: row maximum      m[i] = max_j |Z[i][j]|
+// 행 하나당 스레드 하나. 각 스레드가 자기 행의 1024개 값을 순서대로 훑습니다.
+// One thread per row; each walks its 1024 values in order.
+// ---------------------------------------------------------------------------
 __global__ void rowmax_kernel(const float* Z, float* m) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < N) {
         float mx = 0.0f;
-        for (int j = 0; j < D; j++) {
+        for (int j = 0; j < D; ++j)
             mx = fmaxf(mx, fabsf(Z[(size_t)i * D + j]));
-        }
         m[i] = mx;
     }
 }
 
-// ===================== Stage3b 行归一化 =====================
+// ---------------------------------------------------------------------------
+// 단계 3-2: 행 정규화 / Stage 3b: normalize      R[i][j] = Z[i][j] / m[i]
+// 원소 하나당 스레드 하나. 행 전체가 0인 경우를 대비해 1e-12보다 작게 나누지 않습니다.
+// One thread per element; never divides by less than 1e-12.
+// ---------------------------------------------------------------------------
 __global__ void rownorm_kernel(const float* Z, const float* m, float* R) {
     size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
     if (e < ND) {
-        int i = (int)(e / D);
+        int i = (int)(e / D);  // 행 번호 / row index
         R[e] = Z[e] / fmaxf(m[i], 1e-12f);
     }
 }
 
-// ===================== Stage4 列求和规约（替代大量 atomicAdd）=====================
-__global__ void col_sum_reduce_kernel(const float* R, float* out) {
-    int j = blockIdx.x;   // 一列一个 block
-    int tid = threadIdx.x;
-    __shared__ float s[1024];
-
-  s[tid] = 0.0f;
-for (int i = tid; i < N; i += blockDim.x) {
-    s[tid] += R[(size_t)i * D + j];
-}
-__syncthreads();
-
-for (int stride = 512; stride > 0; stride >>= 1) {
-    if (tid < stride) {
-        s[tid] += s[tid + stride];
+// ---------------------------------------------------------------------------
+// 단계 4: 열 합 / Stage 4: column sum      out[j] = R[0][j] + ... + R[N-1][j]
+// 원소 하나당 스레드 하나가 atomicAdd로 자기 열의 합에 더합니다.
+// out은 미리 0으로 초기화되어 있어야 합니다 (run()에서 처리).
+// One thread per element adds into its column with atomicAdd;
+// out must be zeroed first (done in run()).
+// ---------------------------------------------------------------------------
+__global__ void colsum_kernel(const float* R, float* out) {
+    size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (e < ND) {
+        int j = (int)(e % D);
+        atomicAdd(&out[j], R[e]);
     }
-    __syncthreads();
-}
-if (tid == 0) {
-    out[j] = s[0];
-}
 }
 
+// ---------------------------------------------------------------------------
+// run(): 하니스가 호출하는 함수. 단계 1~4를 계산해 out(D개)에 씁니다.
+// Called by the harness. Computes stages 1-4 and writes out (D floats).
+// ---------------------------------------------------------------------------
 void run(const Inputs& in, float* out, float* ws) {
-    const int T = 256;
-    const unsigned elem_blocks = (unsigned)((ND + T - 1) / T);
-    const unsigned row_blocks  = (unsigned)((N + T - 1) / T);
+    const int T = 256;                                            // 블록당 스레드 / threads per block
+    const unsigned elem_blocks = (unsigned)((ND + T - 1) / T);    // 원소당 스레드 하나 / one per element
+    const unsigned row_blocks  = (unsigned)((N + T - 1) / T);     // 행당 스레드 하나 / one per row
 
-    float* Y = ws;
-    float* Z = ws + ND;
-    float* R = ws + 2 * ND;
-    float* m = ws + 3 * ND;
+    // 작업 공간 배치 / workspace layout
+    float* Y = ws;           // N x D
+    float* Z = ws + ND;      // N x D
+    float* R = ws + 2 * ND;  // N x D
+    float* m = ws + 3 * ND;  // N  (행별 최댓값 / row maxima)
 
-    // 1. 分块矩阵乘法
-    dim3 gemmGrid(D / 16, N / 16);
-    dim3 gemmBlock(16, 16);
-    gemm_tiled_kernel<<<gemmGrid, gemmBlock>>>(in.X, in.W, Y);
+    // 단계 1 / stage 1: 16 x 16 스레드 블록이 Y의 16 x 16 조각을 맡음
+    gemm_kernel<<<dim3(D / 16, N / 16), dim3(16, 16)>>>(in.X, in.W, Y);
 
-    // 2. gate
+    // 단계 2 / stage 2
     gate_kernel<<<elem_blocks, T>>>(Y, in.b, Z);
 
-    // 3. 每行最大绝对值 + 归一化
+    // 단계 3 / stage 3: 최댓값을 모두 구한 뒤에 나누기 시작
     rowmax_kernel<<<row_blocks, T>>>(Z, m);
     rownorm_kernel<<<elem_blocks, T>>>(Z, m, R);
 
-    // 4. 列求和规约，不再疯狂 atomicAdd
-    dim3 sumGrid(D);
-    dim3 sumBlock(1024);
-    col_sum_reduce_kernel<<<sumGrid, sumBlock>>>(R, out);
+    // 단계 4 / stage 4: out은 쓰레기 값으로 시작하므로 먼저 0으로
+    cudaMemsetAsync(out, 0, D * sizeof(float));
+    colsum_kernel<<<elem_blocks, T>>>(R, out);
 }
 
-int main() {
-    return harness_main(run);
-}
+int main() { return harness_main(run); }
