@@ -145,6 +145,7 @@ for (int stride = 512; stride > 0; stride >>= 1) {
 if (tid == 0) {
     out[j] = s[0];
 }
+}
 
 void run(const Inputs& in, float* out, float* ws) {
     const int T = 256;
