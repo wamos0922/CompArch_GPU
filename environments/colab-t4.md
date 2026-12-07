@@ -17,8 +17,9 @@ Fill in the exact lines the first time you run it (they can change when Colab up
 |---|---|
 | GPU line printed by the program | |
 | CUDA line printed by the program | |
-| `nvcc --version` | |
-| Date checked | |
+| `nvcc --version` | Cuda compilation tools, release 13.0, V13.0.88 |
+| nvidia-smi (name, memory, driver, max SM clock) | Tesla T4, 15360 MiB, 580.82.07, 1590 MHz |
+| Date checked | 2026-12-06 |
 
 ## Things to know
 
@@ -34,4 +35,5 @@ Everyone: add a row when you run the unchanged naive code (or copy the `baseline
 
 | Date | Who | Baseline (ms) | Notes |
 |---|---|---|---|
-| | | | |
+| 2026.12.4 | YANG ZIYUN | 67.056 | |
+| 12-06 | haikal | 67.797 | median of 5 runs, Tesla T4 (individual runs 67.432 to 68.417) |
