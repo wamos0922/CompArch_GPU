@@ -13,6 +13,7 @@ Add a row every time you measure something meaningful. "Environment" = the file 
 | 12-07 | colab-t4 | matrix multiply | 65.422 | 43.896 | 1.49x | PASS |
 | 12-07 | colab-t4 | gate | 65.57 | 65.618 | 1.0x | PASS |
 | 12-07 | colab-t4 | row normalize | 65.657 | 65.959 | 1.0x | PASS |
+| 12-07 | colab-t4 | row normalize | 65.478 | 65.083 | 1.01x | PASS |
 | | | | | | | |
 
 **Best result so far:** _environment, time, speedup_
