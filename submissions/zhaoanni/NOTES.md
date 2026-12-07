@@ -12,6 +12,7 @@ Add a row every time you measure something meaningful. "Environment" = the file 
 | 12-07 | colab-t4 | column sum | 67.592 | 46.786 | 1.44x | PASS |
 | 12-07 | colab-t4 | matrix multiply | 65.422 | 43.896 | 1.49x | PASS |
 | 12-07 | colab-t4 | gate | 65.57 | 65.618 | 1.0x | PASS |
+| 12-07 | colab-t4 | row normalize | 65.657 | 65.959 | 1.0x | PASS |
 | | | | | | | |
 
 **Best result so far:** _environment, time, speedup_
@@ -32,7 +33,7 @@ For each stage: the technique, why it should be faster, and the time effect if y
 
 ### Stage 3: row normalize
 
--
+-Optimized the row normalize kernel. Moved the denominator calculation to a temporary variable to reduce redundant computation. The normalization formula remains unchanged to preserve correct output.
 
 ### Stage 4: column sum
 
