@@ -1,0 +1,22 @@
+Source: GPU_kernel_test.ipynb supplied by dy_seo on 2026-12-04.
+Stored stdout extracted without executing notebook code.
+
+name, memory.total [MiB], driver_version, clocks.max.sm [MHz]
+Tesla T4, 15360 MiB, 580.82.07, 1590 MHz
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+
+OK: Tesla T4. Same GPU type as the rest of the team (free Colab).
+
+$ nvcc -O3 -arch=native -lineinfo -I /content/carch2026f -o "/content/work/bin_dy_seo" "/content/work/main.cu"
+  run 1: yours 16.793 ms, baseline 73.09 ms, PASS
+  run 2: yours 16.789 ms, baseline 73.579 ms, PASS
+  run 3: yours 16.968 ms, baseline 73.597 ms, PASS
+  run 4: yours 16.986 ms, baseline 74.28 ms, PASS
+  run 5: yours 17.06 ms, baseline 74.305 ms, PASS
+
+dy_seo: 16.968 ms (median of 5), baseline 73.597 ms, speedup 4.34x, PASS  [Tesla T4]
+Copy this line to the team chat:
+  dy_seo | Tesla T4 | 16.968 ms | 4.34x | PASS | runs 5
+
+The later team-comparison upload was interrupted; the personal benchmark completed.
