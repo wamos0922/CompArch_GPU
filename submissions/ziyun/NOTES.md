@@ -8,10 +8,9 @@ Add a row every time you measure something meaningful. "Environment" = the file 
 
 | Date | Environment | What version (short) | Baseline (ms) | Mine (ms) | Speedup | PASS? |
 |---|---|---|---|---|---|---|
-| 12-04 | colab-t4 | naive (unchanged) |67.056 ms |67.128 ms | 1.00x | PASS |
-| 12—06 |colab-t4 |V0 original, previous Colab run | | | | |
-| 12—06 |colab-t4 |S1A: shared memory, K=16 only | | | | |
-| 12—06 |colab-t4 |S1B: two output rows per thread, K=16 only | | | | |
+| 12—06 |colab-t4 |V0 original, previous Colab run |67.128 ms | 1.00x | PASS |
+| 12—06 |colab-t4 |S1A: shared memory, K=16 only |49.312 ms | 67.179 ms |1.36x | PASS |
+| 12—06 |colab-t4 |S1B: two output rows per thread, K=16 only |36.169 ms |66.442 ms | 1.84x | PASS |
 | 12—06 |colab-t4 |S1C: two output rows per thread, K=32 only | | | | |
 | 12—06 |colab-t4 |S2: vector gate only | | | | |
 | 12—06 |colab-t4 |S3: block row normalization only | | | | |
