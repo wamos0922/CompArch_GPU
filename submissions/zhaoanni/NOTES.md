@@ -29,11 +29,11 @@ For each stage: the technique, why it should be faster, and the time effect if y
 
 ### Stage 2: gate
 
--Optimized the gate kernel only. Replaced modulo `e % D` with bitwise `e & (D - 1)` for faster column index calculation. The formula remains unchanged, preserving the correct output.
+- Optimized the gate kernel only. Replaced modulo `e % D` with bitwise `e & (D - 1)` for faster column index calculation. The formula remains unchanged, preserving the correct output.
 
 ### Stage 3: row normalize
 
--Optimized the row normalize kernel. Moved the denominator calculation to a temporary variable to reduce redundant computation. The normalization formula remains unchanged to preserve correct output.
+- Optimized the row normalize kernel. Moved the denominator calculation to a temporary variable to reduce redundant computation. The normalization formula remains unchanged to preserve correct output.
 
 ### Stage 4: column sum
 
@@ -44,18 +44,19 @@ For each stage: the technique, why it should be faster, and the time effect if y
 ### Fusion (combining kernels)
 
 - Number of kernels in my `run(4)`:
--We fuse row normalization and column sum into one kernel. We remove the intermediate global array R, cut global memory traffic and one kernel launch. The calculation result stays identical.
+- We fuse row normalization and column sum into one kernel. We remove the intermediate global array R, cut global memory traffic and one kernel launch. The calculation result stays identical.
 
 ## What didn't work (and why I think so)
 
--
+- Fusing gate and row normalization directly was not feasible. The row maximum reduction must finish first before normalization, so these two stages have a data dependency that prevents simple fusion.
 
 ## Things I'd like to try next
 
--
+- Optimize the GEMM kernel with tiling to reduce global memory access.
+- Replace atomicAdd column summation with a parallel reduction kernel for better performance.
 
 ## Sources and AI tools used
 
 The course requires citing everything: blogs, papers, code, AI tools (what you asked / used it for).
 
--
+- AI tool: Doubao. Used for CUDA code modification, performance optimization guidance and writing the report text.
