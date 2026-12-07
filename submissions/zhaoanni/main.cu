@@ -57,9 +57,6 @@
 // ===========================================================================
 #include "judge.cuh"
 
-// ---------------------------------------------------------------------------
-// 단계 1: 행렬 곱 / Stage 1: matrix multiply      Y = X * W
-// ---------------------------------------------------------------------------
 __global__ void gemm_kernel(const float* X, const float* W, float* Y) {
     int row = blockIdx.y * blockDim.y + threadIdx.y;
     int col = blockIdx.x * blockDim.x + threadIdx.x;
@@ -71,24 +68,15 @@ __global__ void gemm_kernel(const float* X, const float* W, float* Y) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// 단계 2: 게이트 / Stage 2: gate      Z = Y * sigmoid(Y + b)
-// 최적화 버전, 결과와 원본 동일
-// ---------------------------------------------------------------------------
 __global__ void gate_kernel(const float* Y, const float* b, float* Z) {
     size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
     if (e < ND) {
-        int j = static_cast<int>(e & (D - 1));
+        int j = static_cast<int>(e % D);
         float y = Y[e];
-        float s = y + b[j];
-        float sig = 1.0f / (1.0f + expf(-s));
-        Z[e] = y * sig;
+        Z[e] = y / (1.0f + expf(-(y + b[j])));
     }
 }
 
-// ---------------------------------------------------------------------------
-// 단계 3-1: 행별 최댓값 / Stage 3a: row maximum
-// ---------------------------------------------------------------------------
 __global__ void rowmax_kernel(const float* Z, float* m) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < N) {
@@ -99,20 +87,16 @@ __global__ void rowmax_kernel(const float* Z, float* m) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// 단계 3-2: 행 정규화 / Stage 3b: normalize
-// ---------------------------------------------------------------------------
+// ========== 修改后的 row normalize ==========
 __global__ void rownorm_kernel(const float* Z, const float* m, float* R) {
     size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
     if (e < ND) {
         int i = static_cast<int>(e / D);
-        R[e] = Z[e] / fmaxf(m[i], 1e-12f);
+        float denom = fmaxf(m[i], 1e-12f);
+        R[e] = Z[e] / denom;
     }
 }
 
-// ---------------------------------------------------------------------------
-// 단계 4: 열 합 / Stage 4: column sum
-// ---------------------------------------------------------------------------
 __global__ void colsum_kernel(const float* R, float* out) {
     size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
     if (e < ND) {
@@ -121,9 +105,6 @@ __global__ void colsum_kernel(const float* R, float* out) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// run()
-// ---------------------------------------------------------------------------
 void run(const Inputs& in, float* out, float* ws) {
     const int T = 256;
     const unsigned elem_blocks = (unsigned)((ND + T - 1) / T);
