@@ -11,6 +11,7 @@ Add a row every time you measure something meaningful. "Environment" = the file 
 | 12-05 | colab-t4 | naive (unchanged) | 66.282 | 66.375 | 1.00x | PASS |
 | 12-07 | colab-t4 | column sum | 67.592 | 46.786 | 1.44x | PASS |
 | 12-07 | colab-t4 | matrix multiply | 65.422 | 43.896 | 1.49x | PASS |
+| 12-07 | colab-t4 | gate | 65.57 | 65.618 | 1.0x | PASS |
 | | | | | | | |
 
 **Best result so far:** _environment, time, speedup_
@@ -27,7 +28,7 @@ For each stage: the technique, why it should be faster, and the time effect if y
 
 ### Stage 2: gate
 
--
+-Optimized the gate kernel only. Replaced modulo `e % D` with bitwise `e & (D - 1)` for faster column index calculation. The formula remains unchanged, preserving the correct output.
 
 ### Stage 3: row normalize
 
