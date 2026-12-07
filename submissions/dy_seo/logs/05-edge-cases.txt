@@ -1,0 +1,26 @@
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.14.45
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+C:/Users/ehddb/projects/CompArch_GPU/course\judge.cuh(264): warning #221-D: floating-point value does not fit in required floating-point type
+      double rel = bad ? ((float)(1e+300)) : max_err / std::max(max_ref, 1e-20);
+                          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+C:/Users/ehddb/projects/CompArch_GPU/course\judge.cuh(264): warning #221-D: floating-point value does not fit in required floating-point type
+      double rel = bad ? ((float)(1e+300)) : max_err / std::max(max_ref, 1e-20);
+                          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+edge_cases.cu
+tmpxft_00000220_00000000-8_edge_cases.cudafe1.cpp
+   edge_cases.lib 라이브러리 및 edge_cases.exp 개체를 생성하고 있습니다.
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+all_zero repeat 1: PASS, max_abs=0.000e+00, max_rel=0.000e+00
+all_zero repeat 2: PASS, max_abs=0.000e+00, max_rel=0.000e+00
+identity_mixed_sign repeat 1: PASS, max_abs=6.686e-03, max_rel=8.066e-07
+identity_mixed_sign repeat 2: PASS, max_abs=6.686e-03, max_rel=8.066e-07

@@ -1,0 +1,24 @@
+Source: terminal output pasted by dy_seo in chat on 2026-12-04.
+The benchmark lines below are transcribed from that output, not a new assistant-run benchmark.
+Command: scripts\run.bat dy_seo 3
+Visual Studio 2022 Developer Command Prompt v17.14.45; x64.
+The build emitted warning #221-D in course/judge.cuh(264) for the INFINITY conversion, then succeeded.
+
+===== run 1 of 3 =====
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline: 83.741 ms
+yours   : 16.447 ms  (5.09x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+===== run 2 of 3 =====
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline: 84.535 ms
+yours   : 16.565 ms  (5.10x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+===== run 3 of 3 =====
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline: 84.805 ms
+yours   : 16.553 ms  (5.12x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
