@@ -33,7 +33,7 @@ For each stage: the technique, why it should be faster, and the time effect if y
 
 ### Stage 4: column sum
 
--- Technique: Use `__shared__` memory to perform block-level reduction. Data is loaded with a stride pattern, followed by binary tree reduction to reduce global memory traffic.
+- Technique: Use `_shared_` memory to perform block-level reduction. Data is loaded with a stride pattern, followed by binary tree reduction to reduce global memory traffic.
 - Why it improves speed: Global memory has high latency, while shared memory is much faster. Storing data within a block in shared memory cuts repeated accesses to global memory.
 - Performance: Baseline = 67.529 ms, my implementation = 46.786 ms, speedup = 1.44x, result verified as PASS.
 
