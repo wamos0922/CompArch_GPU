@@ -130,21 +130,20 @@ __global__ void col_sum_reduce_kernel(const float* R, float* out) {
     int tid = threadIdx.x;
     __shared__ float s[1024];
 
-    s[tid] = 0.0f;
-    for (int i = tid; i < N; i += blockDim.x) {
-        s[tid] += R[(size_t)i * D + j];
+  s[tid] = 0.0f;
+for (int i = tid; i < N; i += blockDim.x) {
+    s[tid] += R[(size_t)i * D + j];
+}
+__syncthreads();
+
+for (int stride = 512; stride > 0; stride >>= 1) {
+    if (tid < stride) {
+        s[tid] += s[tid + stride];
     }
     __syncthreads();
-
-    for (int s = 512; s > 0; s >>= 1) {
-        if (tid < s) {
-            s[tid] += s[tid + s];
-        }
-        __syncthreads();
-    }
-    if (tid == 0) {
-        out[j] = s[0];
-    }
+}
+if (tid == 0) {
+    out[j] = s[0];
 }
 
 void run(const Inputs& in, float* out, float* ws) {
