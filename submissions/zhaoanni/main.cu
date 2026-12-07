@@ -71,7 +71,7 @@ __global__ void gemm_kernel(const float* X, const float* W, float* Y) {
 __global__ void gate_kernel(const float* Y, const float* b, float* Z) {
     size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
     if (e < ND) {
-        int j = static_cast<int>(e % D);
+        int j = static_cast<int>(e & (D - 1));
         float y = Y[e];
         Z[e] = y / (1.0f + expf(-(y + b[j])));
     }
@@ -87,21 +87,15 @@ __global__ void rowmax_kernel(const float* Z, float* m) {
     }
 }
 
-// ========== 修改后的 row normalize ==========
-__global__ void rownorm_kernel(const float* Z, const float* m, float* R) {
+// fused: row normalize + column sum, skip writing R
+__global__ void fused_rownorm_colsum_kernel(const float* Z, const float* m, float* out) {
     size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
     if (e < ND) {
         int i = static_cast<int>(e / D);
+        int j = static_cast<int>(e & (D - 1));
         float denom = fmaxf(m[i], 1e-12f);
-        R[e] = Z[e] / denom;
-    }
-}
-
-__global__ void colsum_kernel(const float* R, float* out) {
-    size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-    if (e < ND) {
-        int j = static_cast<int>(e % D);
-        atomicAdd(&out[j], R[e]);
+        float val = Z[e] / denom;
+        atomicAdd(&out[j], val);
     }
 }
 
@@ -112,16 +106,15 @@ void run(const Inputs& in, float* out, float* ws) {
 
     float* Y = ws;
     float* Z = ws + ND;
-    float* R = ws + 2 * ND;
-    float* m = ws + 3 * ND;
+    float* m = ws + 2 * ND;
+    // R is eliminated by fusion
+
+    cudaMemsetAsync(out, 0, D * sizeof(float));
 
     gemm_kernel<<<dim3(D / 16, N / 16), dim3(16, 16)>>>(in.X, in.W, Y);
     gate_kernel<<<elem_blocks, T>>>(Y, in.b, Z);
     rowmax_kernel<<<row_blocks, T>>>(Z, m);
-    rownorm_kernel<<<elem_blocks, T>>>(Z, m, R);
-
-    cudaMemsetAsync(out, 0, D * sizeof(float));
-    colsum_kernel<<<elem_blocks, T>>>(R, out);
+    fused_rownorm_colsum_kernel<<<elem_blocks, T>>>(Z, m, out);
 }
 
 int main() {
