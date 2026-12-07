@@ -43,8 +43,8 @@ For each stage: the technique, why it should be faster, and the time effect if y
 
 ### Fusion (combining kernels)
 
-- Number of kernels in my `run()`:
--
+- Number of kernels in my `run(4)`:
+-We fuse row normalization and column sum into one kernel. We remove the intermediate global array R, cut global memory traffic and one kernel launch. The calculation result stays identical.
 
 ## What didn't work (and why I think so)
 
