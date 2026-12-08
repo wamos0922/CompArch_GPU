@@ -7,9 +7,11 @@
 | Date | Environment | What version (short) | Baseline (ms) | Mine (ms) | Speedup | PASS? |
 |---|---|---|---|---|---|---|
 | 12-08 | wamos-nitro-an515-58 | v1: 128x128 tiles, 8x8 per thread, prefetch, gate fused, warp-per-row + no-atomic column sums (3 kernels) | 75.447 | 8.342 | 9.04x | PASS (5/5) |
-| | colab-t4 | v1 | | | | |
+| 12-08 | colab-t4 | v1 (same code) | 74.026 | 8.831 | 8.38x | PASS (5/5) |
 
 **Best result so far:** wamos-nitro-an515-58 (RTX 3050 Laptop), **8.342 ms, 9.04x**, PASS 5/5 (runs 8.311 to 8.472 ms; max rel err 9.84e-06). Log: [`logs/run-20261208-172215.txt`](logs/run-20261208-172215.txt)
+
+On the common Colab T4: **8.831 ms, 8.38x**, PASS 5/5 (runs 8.785 to 8.919 ms). Same GPU type as the other Phase 1 results: haikal 12.51 ms (5.42x), dy_seo 16.968 ms (4.34x), so the gain comes mainly from the code.
 
 Compiler report (`-Xptxas -v`): matmul_gate_kernel 126 registers, 8.3 KB shared memory, **0 spills**; rownorm_partial_kernel 80 registers, 32 KB shared; finish_columns_kernel 38 registers.
 
@@ -41,7 +43,25 @@ Compiler report (`-Xptxas -v`): matmul_gate_kernel 126 registers, 8.3 KB shared 
 
 ## What didn't work (and why I think so)
 
--
+- Nothing yet: v1 passed on its first run on both GPUs. Slower or failed tuning experiments (see below) will be listed here.
+
+## Team comparison on Colab T4 (12-08)
+
+All files built and timed in the same Colab session (notebook step 6, 5 runs each, median):
+
+| Code | Result | Time (ms) | Speedup | Baseline (ms) | Min-max (ms) | Max rel err |
+|---|---|---|---|---|---|---|
+| **wamos** (`(W)main.cu`) | PASS | **8.908** | **8.35x** | 74.366 | 8.900 to 8.946 | 9.89e-06 |
+| `main (1).cu` (unlabeled; same error value as wamos, probably a second copy of it) | PASS | 9.165 | 8.17x | 74.856 | 9.157 to 9.180 | 9.89e-06 |
+| haikal (`(H)main.cu`) | PASS | 13.709 | 5.32x | 72.998 | 13.693 to 13.721 | 9.55e-06 |
+| dy_seo (`(S).cu`) | PASS | 17.185 | 4.31x | 74.095 | 17.087 to 17.199 | 9.95e-06 |
+
+On the same GPU, wamos is about 1.5x faster than haikal and 1.9x faster than dy_seo. ziyun and zhaoanni were not included in this run.
+
+## Code vs device
+
+- Same code, two GPUs: RTX 3050 Laptop 9.04x, Colab T4 8.38x. The laptop gives a slightly higher speedup.
+- Same GPU (Colab T4), different code: mine 8.831 ms / 8.908 ms, haikal 12.51 ms / 13.709 ms, dy_seo 16.968 ms / 17.185 ms (their own runs / the side-by-side run above). Most of the gain comes from the code (bigger 128x128 tiles, 8x8 outputs per thread, register prefetch).
 
 ## Things I'd like to try next
 
