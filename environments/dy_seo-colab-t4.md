@@ -1,5 +1,28 @@
 # Environment: dy_seo-colab-t4
 
+## Latest session, reported 2026-12-10
+
+Source: terminal output supplied by dy_seo in chat after running the updated main.cu in the existing Colab notebook.
+
+| Item | Recorded value |
+|---|---|
+| Owner / operator | dy_seo |
+| Platform / GPU | Google Colab / Tesla T4 |
+| Build flags | nvcc -O3 -arch=native -lineinfo -I /content/carch2026f |
+| Source / executable | /content/work/main.cu / /content/work/bin_dy_seo |
+| Repetitions | 5 executions, all PASS |
+| Submission times (ms) | 9.884, 9.911, 9.896, 10.090, 10.094 |
+| Baseline times (ms) | 67.700, 67.773, 68.112, 68.094, 68.315 |
+| Median result | 9.911 ms; baseline 68.094 ms; 6.87x (ratio of medians) |
+| Compiler / driver version | Not included in this session's supplied output |
+| Source/harness hashes / exact errors | Not included in the supplied output |
+| Clocks / temperature / concurrent load | Not recorded |
+| Memory checking / profiling | No results supplied for this revision |
+
+Evidence: [user output transcription](../submissions/dy_seo/logs/09-colab-t4-20261210.txt). The older environment details below are historical and are not assumed to apply to this session.
+
+## Historical session, 2026-12-04
+
 Source: user-provided GPU_kernel_test.ipynb (final named run), received on 2026-12-04. Details below are taken from saved notebook output.
 
 | Item | Recorded value |

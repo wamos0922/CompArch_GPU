@@ -1,0 +1,11 @@
+PASS: XOR bijection, float4 alignment, 32 distinct banks per cooperative X store
+PASS: each GEMM output written once; full launch grid covers N x D
+PASS: GEMM/gate CPU model random, relative GEMM error 1.29e-06
+PASS: GEMM/gate CPU model zero, relative GEMM error 0
+PASS: GEMM/gate CPU model identity/mixed-sign, relative GEMM error 0
+PASS: normalization/partial-sum CPU model random, relative error 1.31e-07
+PASS: normalization/partial-sum CPU model zero, relative error 0
+PASS: normalization/partial-sum CPU model tiny/mixed-sign, relative error 1.06e-07
+PASS: final column sum CPU model, relative error 1.76e-07; workspace 65 MiB
+SOURCE_SHA256 21f2770aea809aa08596707284ae998482e17d604f47a1bc270cae9c44507c02
+CUDA GPU correctness, race/memory checks and performance remain UNTESTED.

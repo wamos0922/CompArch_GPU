@@ -1,45 +1,50 @@
-# Phase 1 submission: dy_seo
+# Individual submission: dy_seo
 
-This package contains the individual Phase 1 implementation and experiment record for the December 5 team comparison. It is not the team's final Phase 2 submission or final presentation.
+Updated 2026-12-10. Current Colab Tesla T4 result: **9.911 ms, 6.87x over baseline, 5/5 PASS**. This is dy_seo's individual implementation, not the team's final integrated submission.
 
 ## Files to review
 
 - [main.cu](main.cu): complete FP32 implementation of all four stages.
-- [NOTES.md](NOTES.md): implementation rationale, local experiments, both Colab sessions, correctness results, limitations, and source/AI disclosure.
+- [NOTES.md](NOTES.md): current implementation, validation, historical experiments, limitations, and source/AI disclosure.
 - [Desktop environment](../../environments/dy_seo-desktop.md) and [Colab T4 environment](../../environments/dy_seo-colab-t4.md).
-- [Final Colab notebook](evidence/colab-t4-2026-12-04.ipynb): original completed notebook supplied by dy_seo.
+- [Latest Colab output](logs/09-colab-t4-20261210.txt): user-supplied results from the existing notebook; no new notebook was created.
+- [Historical notebook](evidence/colab-t4-2026-12-04.ipynb): December 4 results for the previous implementation.
 - [Measurement logs](logs/): original local tool output and extracted Colab output.
 
 ## Results for the comparison meeting
 
 | Environment | Baseline median (ms) | Submission median (ms) | Reported speedup | Official correctness checks |
 |---|---|---|---|---|
-| Colab Tesla T4, final named session | 73.597 | 16.968 | 4.34x | 5/5 PASS |
-| Local GTX 1660 SUPER, latest user-run session | 84.535 | 16.553 | 5.10x | 3/3 PASS |
+| Current, 2026-12-10 Colab Tesla T4 | 68.094 | 9.911 | 6.87x | 5/5 PASS |
+| Previous, 2026-12-04 Colab Tesla T4 | 73.597 | 16.968 | 4.34x | 5/5 PASS |
+| Previous, 2026-12-04 GTX 1660 SUPER | 84.535 | 16.553 | 5.10x | 3/3 PASS |
 
-The Colab speedup is the ratio of medians; the local summary uses the median of paired per-execution speedups. Compare results on the same GPU and under the same conditions. The latest local result was supplied by dy_seo as pasted terminal output; earlier local results remain in NOTES.md. The earlier T4 session is retained in NOTES.md and was not substituted for the final named session.
+Colab speedup is the ratio of medians; the historical local figure is the median of paired speedups. The new recorded T4 time is 41.6% lower (1.71x faster), but the sessions differ, so this is not a controlled same-session A/B comparison. The current revision has not been benchmarked on the GTX 1660 SUPER. The latest T4 output was supplied by dy_seo in chat.
 
 ## Implementation overview
 
 The pipeline uses three custom CUDA kernels:
 
-1. Matrix multiply and gate: a 64x64 output tile per block, 4x4 register accumulators per thread, shared-memory reuse, and gate computation before storing Z.
-2. Row normalization and partial column sums: warp reductions find row maxima, and each block accumulates 16 rows without storing the full normalized array.
+1. Matrix multiply and gate: 128x64 output tiles, 8x4 FP32 accumulators per thread, K step 8, float4 accesses and next-tile register prefetch. Shared X uses `row ^ ((k & 7u) << 2)` to preserve vector alignment and distribute cooperative stores across banks. Gate is applied before storing Z.
+2. Row normalization and partial column sums: one warp per row, four warps per block, 64 rows per block. Warp shuffles find maxima without a block barrier per row; values stay in registers while normalized and accumulated.
 3. Final column sums: combine partial sums and overwrite every output element without atomics or an output memset.
 
-The implementation uses FP32 only, no external kernel library, and no allocation inside run(). It uses 68 MiB of the provided workspace and writes required intermediate values on every call. The course files are unchanged.
+The implementation uses FP32 fmaf/expf, no fast-math, no external kernel library, and no allocation inside run(). It uses 65 MiB of workspace (64 MiB for Z and 1 MiB for partial sums), writes required values on every call, and uses neither Tensor Cores nor Ampere cp.async. The course files are unchanged.
+
+Hacker's Delight inspired the bit/index transformations; the XOR CUDA layout is an application of those ideas, not copied book code. Data reuse, vectorization, prefetch and reduction changes were introduced together, so no individual contribution has been measured. References, teammate inspirations and AI assistance are disclosed in NOTES.md.
 
 ## Validation and remaining work
 
-- Official local and final Colab correctness checks passed. Additional zero-input and identity/mixed-sign tests passed twice each.
-- The local Compute Sanitizer run was interrupted and is recorded as incomplete, not as a pass. Per-stage profiling and the optional two-kernel design are future improvements.
-- Source/hash provenance was not printed in the Colab notebook; it is not required by the repository's Phase 1 instructions. The local source hash is retained in NOTES.md.
-- The final notebook's later KeyboardInterrupt occurred while waiting for teammate-file uploads. The personal benchmark had already completed.
+- Local CUDA 12.9.86 compilation/linking for sm_75 succeeded; all three custom kernels report zero spills. See [build log](logs/10-build-sm75-20261210.txt).
+- [CPU layout/numerical models](logs/11-cpu-model-20261210.txt) passed. These are not GPU execution, memory checking or race detection.
+- dy_seo supplied five official Colab PASS results. Exact errors and source/harness hashes were not printed; a byte-identical uploaded-source match was not independently checked. The local source hash is recorded in NOTES.md.
+- The current local host has no available NVIDIA GPU. Earlier local GPU edge-case results apply only to the previous implementation.
+- Same-session old/new comparison, per-stage profiling and Compute Sanitizer remain pending for this revision. The earlier interrupted sanitizer run is not a pass.
 - AI assistance is disclosed in NOTES.md. The submitter should review the code and be ready to explain data reuse, synchronization, reduction order, and numerical tolerance.
 
 ## Reproduce and share
 
-This archive preserves repository-relative paths. Copy its submissions/dy_seo and environments/dy_seo-*.md files into a checkout of the team repository. The unchanged official harness and run scripts come from that checkout.
+Use the existing Colab notebook with a Tesla T4 runtime and upload this revision's main.cu. No new notebook is required. Execute the existing five-run cell and record PASS status, submission time and the baseline from that session. The official harness remains unchanged.
 
 Windows, from the x64 Native Tools Command Prompt for VS 2022:
 
@@ -55,8 +60,8 @@ nvcc -O3 -arch=native -lineinfo -I course -o /tmp/dy_seo_main submissions/dy_seo
 /tmp/dy_seo_main
 ```
 
-GitHub target: branch phase1/dy_seo, PR base main.
+GitHub destination for this update: **phase1/dy_seo only**.
 
 Suggested team update (not sent):
 
-> My Phase 1 implementation is ready for review. On Colab Tesla T4, it achieved 16.968 ms versus a 73.597 ms baseline (4.34x), with all five runs passing. On my GTX 1660 SUPER, the final implementation achieved a median 16.553 ms and a median paired speedup of 5.10x in my latest local rerun, with all three runs passing. The code uses shared-memory/register tiling, gate fusion, and fused normalization with partial column sums. Notes, environment details, logs, and AI-use disclosure are included.
+> dy_seo | Tesla T4 | 9.911 ms | 6.87x | PASS | runs 5

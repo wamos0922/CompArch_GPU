@@ -1,0 +1,14 @@
+User-supplied Colab output, received 2026-12-10 (Asia/Seoul).
+Transcribed from chat; chat escaping was removed. No run was performed during transcription.
+The user used the existing notebook. Source/harness hashes and exact errors were not supplied.
+
+$ nvcc -O3 -arch=native -lineinfo -I /content/carch2026f -o "/content/work/bin_dy_seo" "/content/work/main.cu"
+  run 1: yours 9.884 ms, baseline 67.7 ms, PASS
+  run 2: yours 9.911 ms, baseline 67.773 ms, PASS
+  run 3: yours 9.896 ms, baseline 68.112 ms, PASS
+  run 4: yours 10.09 ms, baseline 68.094 ms, PASS
+  run 5: yours 10.094 ms, baseline 68.315 ms, PASS
+
+dy_seo: 9.911 ms (median of 5), baseline 68.094 ms, speedup 6.87x, PASS  [Tesla T4]
+Copy this line to the team chat:
+  dy_seo | Tesla T4 | 9.911 ms | 6.87x | PASS | runs 5

@@ -1,0 +1,49 @@
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.11.3
+** Copyright (c) 2022 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z21finish_columns_kernelPKfPf' for 'sm_75'
+ptxas info    : Function properties for _Z21finish_columns_kernelPKfPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 45 registers, used 1 barriers, 1024 bytes smem, 368 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z24normalize_partial_kernelPKfPf' for 'sm_75'
+ptxas info    : Function properties for _Z24normalize_partial_kernelPKfPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 81 registers, used 1 barriers, 16384 bytes smem, 368 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z16gemm_gate_kernelPKfS0_S0_Pf' for 'sm_75'
+ptxas info    : Function properties for _Z16gemm_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 101 registers, used 1 barriers, 6144 bytes smem, 384 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z12naive_colsumPKfPf' for 'sm_75'
+ptxas info    : Function properties for _Z12naive_colsumPKfPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 8 registers, used 0 barriers, 368 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z13naive_rownormPKfS0_Pf' for 'sm_75'
+ptxas info    : Function properties for _Z13naive_rownormPKfS0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z12naive_rowmaxPKfPf' for 'sm_75'
+ptxas info    : Function properties for _Z12naive_rowmaxPKfPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 62 registers, used 0 barriers, 368 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z10naive_gatePKfS0_Pf' for 'sm_75'
+ptxas info    : Function properties for _Z10naive_gatePKfS0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 15 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z10naive_gemmPKfS0_Pf' for 'sm_75'
+ptxas info    : Function properties for _Z10naive_gemmPKfS0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 44 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+main.cu
+tmpxft_00000d6c_00000000-7_main.cudafe1.cpp
+   candidate.lib 라이브러리 및 candidate.exp 개체를 생성하고 있습니다.

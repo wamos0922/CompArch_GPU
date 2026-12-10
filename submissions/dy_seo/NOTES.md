@@ -4,7 +4,58 @@
 
 Reports, explanatory notes, new code comments, and PR descriptions are written in English. At the user's explicit request, the original scaffold comments in main.cu are preserved verbatim, including their Korean text.
 
-## Latest local rerun by dy_seo
+## Current result: T4 optimization, 2026-12-10
+
+**Tesla T4: 9.911 ms, baseline 68.094 ms, 6.87x, 5/5 PASS.**
+dy_seo ran the updated main.cu in the existing Colab notebook and supplied the output in chat. No new notebook was created. Speedup is median(baseline) / median(submission).
+
+| Run | Baseline (ms) | Submission (ms) | Check |
+|---|---|---|---|
+| 1 | 67.700 | 9.884 | PASS |
+| 2 | 67.773 | 9.911 | PASS |
+| 3 | 68.112 | 9.896 | PASS |
+| 4 | 68.094 | 10.090 | PASS |
+| 5 | 68.315 | 10.094 | PASS |
+
+Submission range: 9.884-10.094 ms. Evidence: [user-supplied Colab output](logs/09-colab-t4-20261210.txt).
+Compared with the previous named T4 session (16.968 ms), the recorded time is 41.6% lower, or 1.71x faster. These were different Colab sessions with different baselines, not a controlled same-session A/B measurement. Individual optimization contributions, including XOR addressing, have not been isolated.
+
+### Current implementation
+
+| Area | Previous implementation | Current implementation |
+|---|---|---|
+| GEMM output tile | 64x64 | 128x64 |
+| FP32 accumulators per thread | 4x4 (16) | 8x4 (32) |
+| K tile | 16 | 8 |
+| Loads/stores | Scalar floats | float4 accesses and next-tile register prefetch |
+| Shared X layout | Transpose with padding | Transpose with XOR permutation |
+| Row maximum | Whole block per row, two barriers per row | One warp per row, XOR shuffle reduction |
+| Rows per partial-sum block | 16 | 64, handled by four warps |
+| Partial sums | 1024x1024 floats (4 MiB) | 256x1024 floats (1 MiB) |
+| Total workspace used | 68 MiB | 65 MiB |
+
+Three hand-written kernels remain: GEMM + gate, normalization + partial sums, and final column sums. The code uses FP32 fmaf and expf without fast-math, stores neither Y nor R, requires no atomics or output memset, and allocates nothing inside run(). All required intermediate and output values are written on every call.
+
+The X address transformation is `row ^ ((k & 7u) << 2)`. For each k it is a bijection of the 128 rows, preserves the two lowest bits for aligned float4 groups, and separates the two k groups of cooperative X stores across shared-memory banks. This applies bit/index transformation ideas from Hacker's Delight; it is not a CUDA algorithm copied from the book. Constant shifts/masks alone are not claimed as a speedup. Register prefetch uses ordinary loads, without Ampere cp.async or Tensor Cores.
+
+### Validation of the current implementation
+
+- Local CUDA 12.9.86 compilation/linking for sm_75 succeeded. Registers/shared memory: GEMM 101 / 6 KiB; normalization 81 / 16 KiB; final sum 45 / 1 KiB. All three kernels have zero spill loads/stores. See [build log](logs/10-build-sm75-20261210.txt). These statistics are from Windows, not Colab's compiler.
+- CPU layout/numerical models checked XOR bijection, float4 alignment, cooperative-store bank mapping, output coverage, random/zero/identity GEMM, zero/tiny/mixed-sign normalization, and final summation. See [CPU check output](logs/11-cpu-model-20261210.txt). These model checks do not execute CUDA kernels or establish freedom from GPU races. Their log predates the user's Colab results.
+- The current local host has Intel integrated graphics and no available NVIDIA GPU. Actual GPU correctness evidence is the user's five Colab PASS results above; the assistant did not execute those runs.
+- The Colab output omits exact numerical errors, source/harness hashes, compiler version and driver version; none are inferred. Local source SHA-256: `21f2770aea809aa08596707284ae998482e17d604f47a1bc270cae9c44507c02`. A byte-for-byte match to the uploaded source was not independently checked.
+- GPU edge-case tests and Compute Sanitizer have not been run on this revision. GPU edge-case results later in this document belong to the December 4 implementation.
+- Next checks: old/new code in the same T4 session, per-kernel profiling, and GPU memory/race checking. Continue using the existing Colab notebook.
+
+Team comparison line (not sent automatically):
+
+```text
+dy_seo | Tesla T4 | 9.911 ms | 6.87x | PASS | runs 5
+```
+
+The following sections preserve December 4 implementation and measurement history, superseded by the current result above.
+
+## Historical local rerun, 2026-12-04
 
 On 2026-12-04, dy_seo directly executed `scripts\run.bat dy_seo 3` and supplied the terminal output in chat. This is an additional measurement session, not another implementation change.
 
@@ -15,7 +66,7 @@ On 2026-12-04, dy_seo directly executed `scripts\run.bat dy_seo 3` and supplied 
 | 3 | 84.805 | 16.553 | 5.12x | 9.78e-6 | PASS |
 
 **Median submission: 16.553 ms; median baseline: 84.535 ms; median reported paired speedup: 5.10x; 3/3 PASS.**
-Use this latest user-run session in the submission summary. Earlier local experiments remain below for traceability.
+This is the latest local run of the December 4 implementation, not a measurement of the current T4 revision. Earlier experiments remain below for traceability.
 Both baseline and submission times decreased relative to the earlier session; this does not establish an additional code optimization. Clock, power, and concurrent-load conditions for this rerun were not reported, so the cause is not assigned.
 Compiler warning #221-D came from the unchanged course harness's INFINITY conversion; compilation completed and all correctness checks passed.
 Evidence: [transcribed user terminal output](logs/08-local-user-rerun.txt).
@@ -32,7 +83,7 @@ Baselines from other versions or sessions were not used to calculate speedups. T
 | 2026-12-04 | dy_seo-desktop | Original template | 143.318 | 145.103 | 0.98x | 3/3 |
 | 2026-12-04 | dy_seo-desktop | 64x64 shared-memory tiling + 4x4 register blocking | 132.330 | 27.630 | 4.79x | 3/3 |
 | 2026-12-04 | dy_seo-desktop | Above + gate fusion + parallel row normalization | 132.372 | 25.573 | 5.16x | 3/3 |
-| 2026-12-04 | dy_seo-desktop | Above + fused normalization/partial sums + removal of atomics (current) | 133.645 | 25.818 | 5.20x | 3/3 |
+| 2026-12-04 | dy_seo-desktop | Above + fused normalization/partial sums + removal of atomics (December 4 version) | 133.645 | 25.818 | 5.20x | 3/3 |
 
 Individual executions of the final implementation in the earlier local session:
 
@@ -46,10 +97,10 @@ Original output: [logs](logs/). Earlier final-implementation results: [03-fused-
 Colab T4: **final named run complete, 5/5 PASS, 16.968 ms, 4.34x**. See the final session below. Local speedups must not be presented as T4 results.
 The logs preserve the original tool output. The localized Korean linker message means "Creating library ... and object ..."; benchmark results and correctness checks are already in English.
 
-## Final Phase 1 Colab T4 result
+## Historical named Colab T4 result, 2026-12-04
 
 The final supplied notebook uses the correct label **dy_seo**. All five executions passed.
-Use this session for the Phase 1 team comparison; retain the earlier session below as experiment history.
+This was the named comparison result before the December 10 update. Retain it and the earlier session below as experiment history.
 
 | Run | Baseline (ms) | Submission (ms) | Check |
 |---|---|---|---|
@@ -96,7 +147,7 @@ Environment: [dy_seo-colab-t4](../../environments/dy_seo-colab-t4.md). Extracted
 - A later cell for uploading teammates' files was interrupted with KeyboardInterrupt while waiting for input. This did not invalidate the completed personal benchmark. Team comparison was not completed.
 - The notebook contains no executed memory-check or profiling output, so those checks remain pending.
 
-## What I did, per stage
+## December 4 implementation, per stage (historical)
 
 ### Stage 1: matrix multiply
 
@@ -135,7 +186,7 @@ Environment: [dy_seo-colab-t4](../../environments/dy_seo-colab-t4.md). Extracted
 - The implementation targets the fixed N=16384, D=1024 shape. static_assert checks the tiling and workspace requirements.
 - run() performs no dynamic allocation and calls no external CUDA computation library, naive_* function, or baseline_run.
 
-## What didn't work (and limitations)
+## December 4 limitations (historical)
 
 - The first build attempt failed because the order of shell PATH setup overwrote the Visual Studio cl path. Setting the CUDA path before calling vcvars64.bat resolved this. The system-wide PATH was not changed.
 - The partial-sum version had a slightly higher absolute median time than its predecessor (25.573 -> 25.818 ms). The paired baseline also changed, so these measurements do not establish an isolated performance benefit from this change. The removal of atomics and reduction in intermediate storage follow directly from the implementation.
@@ -144,7 +195,7 @@ Environment: [dy_seo-colab-t4](../../environments/dy_seo-colab-t4.md). Extracted
 - The shared judge.cuh produces compiler warning #221-D for its INFINITY conversion. The shared file was not modified.
 - The speedup is not attributed to Hacker's Delight bit tricks. The implemented improvements use CUDA data reuse, parallel reduction, and kernel fusion.
 
-## Things I'd like to try next
+## December 4 next steps (historical)
 
 1. Share the completed Phase 1 code, final T4 results, local results, and environment records for the comparison meeting.
 2. Compare GEMM tile sizes and row-group sizes under consistent measurement conditions.
@@ -164,10 +215,10 @@ scripts\run.bat dy_seo 3
 Compiler flags: nvcc -O3 -arch=native -lineinfo -Xcompiler /wd4819 -I course.
 Record both timings and PASS status. In Colab, use Option A to upload the personal main.cu file.
 
-## Validation details
+## December 4 validation details (historical)
 
 - Measured main.cu before the comment-only restoration, SHA-256: `21DE4F71738AF56F6EBCD6D54CA19D4DAB0DBF65E93D380D325B473F06D95B97`.
-- Current main.cu with original scaffold comments restored, SHA-256: `23130BFE8867A06891DBFD05BE1F0B6149CF37B09DA6E429C735691BA27B1B58`.
+- December 4 main.cu with original scaffold comments restored, SHA-256: `23130BFE8867A06891DBFD05BE1F0B6149CF37B09DA6E429C735691BA27B1B58`.
 - All original scaffold comments were verified as present. The executable token sequence is identical to the measured implementation; only comments and whitespace changed. No additional GPU benchmark was needed for this documentation-only edit.
 - Official correctness checks: three PASS results for each of four versions. All three final-version checks passed with NaN-poisoned buffers.
 - The memory-check command below targets the three custom kernels in the final correctness call. It skips 36 matching launches: 12 calls (two warm-ups + 10 measurements) x three kernels. Instrumented timings are not performance measurements.
@@ -192,4 +243,7 @@ Additional independent correctness checks: [05-edge-cases.txt](logs/05-edge-case
 - Team README.md, AGENTS.md, and course/judge.cuh: assignment constraints, input shape, workspace size, timing method, and correctness criterion. Course files were read only.
 - OpenAI Codex (2026-12-04): checked the environment; authored shared-memory/register tiling, gate fusion, warp reduction, and partial-sum kernels; performed local builds and measurements; documented the results; translated the personal notes and environment record into English; imported both user-supplied Colab sessions; and prepared the Phase 1 handoff package at the user's request. This implementation was AI-authored. The submitter needs to review and be able to explain its design, indexing, and synchronization.
 - [NVIDIA CUDA C++ Best Practices Guide 12.8](https://docs.nvidia.com/cuda/archive/12.8.0/cuda-c-best-practices-guide/index.html): reference for the earlier discussion of optimization approaches; no external kernel implementation was copied.
-- Henry S. Warren Jr., Hacker's Delight, 2nd ed.: its potential relevance was discussed, but no specific code or algorithm from the book was directly ported into these kernels.
+- Henry S. Warren Jr., [Hacker's Delight, 2nd ed.](https://www.informit.com/store/hackers-delight-9780133085037), Chapters 2, 7 and 10: bit operations, index transformations and constant division. December 4: discussed only. December 10: applied these ideas to unsigned index decomposition and the XOR shared-X permutation. No book implementation was copied and no isolated performance gain is claimed for bit tricks.
+- [NVIDIA CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/): shared-memory bank behavior for the December 10 changes.
+- Team submissions: haikal's warp-per-row reduction and wamos's vectorized GEMM/register prefetch informed the December 10 revision. This version uses a 128x64 tile, XOR shared-X layout and four warps per reduction block, retaining dy_seo's no-atomic final reduction.
+- OpenAI Codex (2026-12-10): reviewed code and references; authored the T4-oriented changes; compiled for sm_75; checked CPU layout/numerical models; and documented user-supplied results. Colab execution was performed by dy_seo. The submitter should be able to explain indexing, synchronization and numerical behavior.
