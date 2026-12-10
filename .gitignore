@@ -26,3 +26,6 @@ Thumbs.db
 desktop.ini
 .ipynb_checkpoints/
 __pycache__/
+
+# Phase 2 build outputs
+build/
