@@ -17,6 +17,7 @@ The course requires citing everything we used: blogs, papers, code and AI tools.
 | Alex Armbruster, "How To Write A Fast Matrix Multiplication From Scratch With Tensor Cores" (double-buffering idea only): https://alexarmbr.github.io/2024/08/10/How-To-Write-A-Fast-Matrix-Multiplication-From-Scratch-With-Tensor-Cores.html | P3 | Double buffering, swizzling idea |
 | Mark Harris, "Optimizing Parallel Reduction in CUDA" | v1 | Warp-level reductions (row max, column sums) |
 | NVIDIA CUDA C++ Programming Guide | all | Shared memory, warp shuffle, cp.async |
+| Team v1 implementation by wamos: [`versions/v1_base.cu`](../versions/v1_base.cu), main commit `96836a0`; P4 task in [`docs/ROLES.md`](ROLES.md) | dy_seo (P4) | Direct base for `v2_bk16.cu`; retained compute/gate/reduction pipeline and changed BK plus tile loading |
 
 ## AI tools
 
@@ -24,4 +25,4 @@ The course requires citing everything we used: blogs, papers, code and AI tools.
 |---|---|---|
 | Claude (Anthropic) | wamos | Phase 1 code (v1), repo setup, explanations, meeting guide |
 | Claude (Anthropic) | haikal | Phase 1 first draft |
-| OpenAI Codex | dy_seo | Phase 1 code |
+| OpenAI Codex | dy_seo | Phase 1 code; Phase 2 P4 BK16 load mapping, implementation, local validation, alternating benchmark automation, and results documentation (Dec 10, 2026) |
