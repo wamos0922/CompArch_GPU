@@ -3,12 +3,15 @@
 One row per measurement (slower and failed attempts too). Raw outputs: [`logs/`](logs/).
 Speedup = baseline time / your time, from the same run on the same GPU.
 
+**Official measuring conditions (RTX 3050 Laptop):** plugged in, NitroSense Performance mode, games/launchers/browser closed, laptop cooled down. Without these the same code ran 9.0–9.8 ms (baseline 84 ms) on Dec 10, so always compare versions measured in the same session.
+
 ## Phase 2 versions
 
 | Version | File | Who | GPU | Baseline (ms) | Time (ms, median) | Speedup | PASS | What changed / notes | Log |
 |---|---|---|---|---|---|---|---|---|---|
 | v1 | `versions/v1_base.cu` | wamos | RTX 3050 Laptop | 75.447 | **8.342** | **9.04x** | 5/5 | Phase 1 base: 128×128 tiles, 8×8/thread, float4, prefetch, gate fused, 3 kernels | [log](logs/v1_base-laptop-20261208.txt) |
 | v1 | `versions/v1_base.cu` | wamos | Colab T4 | 74.026 | 8.831 | 8.38x | 5/5 | same code | — |
+| v1 | `src/main.cu` (= v1) | Wam | RTX 3050 Laptop, Dec 10 | 73.816 | **8.258** | **8.96x** | 5/5 | **Phase 2 reference**: plugged in, Performance mode, other apps closed (runs 8.197 to 8.449 ms) | [log](logs/main-WAM-LAPTOP-20261210-180451.txt) |
 | v2 | `versions/v2_bk16.cu` | So Deung Yon | | | | | | BK = 16 | |
 | v3 | `versions/v3_warptile.cu` | Haikal | | | | | | warp tiling (Kernel 10) | |
 | v4 | `versions/v4_doublebuf.cu` | Aino | | | | | | double buffering | |
