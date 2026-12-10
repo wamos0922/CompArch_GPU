@@ -1,0 +1,27 @@
+# References and AI tools
+
+The course requires citing everything we used: blogs, papers, code and AI tools. Add a line whenever you use something.
+
+## Course
+
+- 26-2 Computer Architecture, Final Project slides: "GPU Kernel Optimization"
+- Official course repo (`judge.cuh`, naive `main.cu`): https://github.com/hyuaisl/carch2026f
+
+## Articles and code
+
+| Source | Used by | Used for |
+|---|---|---|
+| Simon Boehm, "How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance": https://siboehm.com/articles/22/CUDA-MMM | all | Tiling, register blocking, vectorized loads (v1 ≈ Kernel 6), Kernel 9 (tuning), Kernel 10 (warp tiling) |
+| salykova, "SGEMM on NVIDIA GPUs": https://salykova.github.io/sgemm-gpu | P2, P3 | Warp tiling, shared-memory double buffering, cp.async lessons |
+| Philip Fabianek, "cuda-gemm-from-scratch" (FP32 kernels 1–6 only): https://github.com/philipfabianek/cuda-gemm-from-scratch | P2 | FP32 warptiling reference |
+| Alex Armbruster, "How To Write A Fast Matrix Multiplication From Scratch With Tensor Cores" (double-buffering idea only): https://alexarmbr.github.io/2024/08/10/How-To-Write-A-Fast-Matrix-Multiplication-From-Scratch-With-Tensor-Cores.html | P3 | Double buffering, swizzling idea |
+| Mark Harris, "Optimizing Parallel Reduction in CUDA" | v1 | Warp-level reductions (row max, column sums) |
+| NVIDIA CUDA C++ Programming Guide | all | Shared memory, warp shuffle, cp.async |
+
+## AI tools
+
+| Tool | Used by | What for |
+|---|---|---|
+| Claude (Anthropic) | wamos | Phase 1 code (v1), repo setup, explanations, meeting guide |
+| Claude (Anthropic) | haikal | Phase 1 first draft |
+| OpenAI Codex | dy_seo | Phase 1 code |
