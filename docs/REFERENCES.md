@@ -24,4 +24,5 @@ The course requires citing everything we used: blogs, papers, code and AI tools.
 |---|---|---|
 | Claude (Anthropic) | wamos | Phase 1 code (v1), repo setup, explanations, meeting guide |
 | Claude (Anthropic) | haikal | Phase 1 first draft |
+| Claude (Anthropic) | haikal (P2) | v3 warp tiling: wrote the warp-tile indexing in `versions/v3_warptile.cu` from v1 following Boehm Kernel 10, and checked it with a CPU emulation (every output written once, matches reference); explained the shared-memory traffic reduction |
 | OpenAI Codex | dy_seo | Phase 1 code |
