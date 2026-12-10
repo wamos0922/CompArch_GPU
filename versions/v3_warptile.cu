@@ -1,7 +1,8 @@
 // ===========================================================================
 // v3_warptile.cu -- P2 (Haikal): v1_base.cu + warp tiling (Boehm "Kernel 10").
 // Based on: v1_base.cu (RTX 3050 Laptop 8.342 ms, 9.04x).
-// Measured: (fill in after running: GPU, ms, speedup, PASS)
+// Measured: Colab T4 (Dec 10) 8.411 ms, 8.19x, PASS 5/5; v1 in the same
+//           session 8.379 ms, 8.22x -> same speed within noise.
 //
 // The ONLY change from v1 is inside matmul_gate_kernel: which outputs each
 // warp owns (compute loop + epilogue indexing). Loads, tile sizes, BK,
