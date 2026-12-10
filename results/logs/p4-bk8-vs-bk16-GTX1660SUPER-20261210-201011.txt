@@ -1,0 +1,400 @@
+P4 local comparison: BK8 vs BK16, GTX 1660 SUPER
+Date (Asia/Seoul): 20261210-201011; branch: p4/tuning
+Game closure verified with tasklist before measurement.
+Existing executables built with scripts/run.bat: nvcc -O3 -arch=native -lineinfo -Xptxas -v -Xcompiler /wd4819 -I course.
+10 pairs, alternating AB / BA order; one full official harness process per version per pair.
+Each process: 2 warmups and 10 timed calls; judge reports sorted sample index 5. Final comparison uses median of 10 reported times.
+Speedup vs naive = median of within-process baseline/yours ratios. v2 vs v1 = ratio of version medians.
+No application was terminated by this script. Other desktop applications remain open.
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Tue_May_27_02:24:01_Pacific_Daylight_Time_2025
+Cuda compilation tools, release 12.9, V12.9.86
+Build cuda_12.9.r12.9/compiler.36037853_0
+
+Thu Dec 10 20:10:11 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 621.47                 KMD Version: 621.47        CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1660 ...  WDDM  |   00000000:01:00.0  On |                  N/A |
+| 35%   50C    P5             21W /  125W |    1212MiB /   6144MiB |      3%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
+
+===== pair 1 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+50.60, 21.54 W, 375 MHz, 16 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    85.900 ms
+yours   :     7.914 ms  (10.85x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== pair 1 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+58.60, 116.34 W, 1935 MHz, 81 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.389 ms
+yours   :     8.009 ms  (11.16x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== pair 2 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+59.40, 43.99 W, 1920 MHz, 99 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.077 ms
+yours   :     8.884 ms  (9.91x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== pair 2 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+60.10, 61.29 W, 1920 MHz, 69 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    91.776 ms
+yours   :     8.132 ms  (11.29x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+
+
+===== pair 3 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+60.50, 56.13 W, 1920 MHz, 100 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.535 ms
+yours   :     8.291 ms  (10.68x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+
+
+===== pair 3 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+60.80, 89.73 W, 1920 MHz, 76 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    91.651 ms
+yours   :     7.685 ms  (11.93x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== pair 4 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+61.00, 86.53 W, 1920 MHz, 99 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.598 ms
+yours   :     7.736 ms  (11.32x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+
+
+===== pair 4 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+61.40, 78.74 W, 1920 MHz, 76 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.790 ms
+yours   :     7.918 ms  (11.34x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== pair 5 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+61.40, 89.75 W, 1920 MHz, 93 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.128 ms
+yours   :     7.862 ms  (11.21x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+
+
+===== pair 5 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+61.70, 88.53 W, 1920 MHz, 76 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.351 ms
+yours   :     7.747 ms  (11.53x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== pair 6 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+61.90, 98.74 W, 1920 MHz, 92 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.744 ms
+yours   :     8.076 ms  (10.86x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+
+
+===== pair 6 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+61.50, 87.56 W, 1935 MHz, 77 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.572 ms
+yours   :     8.362 ms  (10.71x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+
+
+===== pair 7 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+62.10, 48.46 W, 1920 MHz, 89 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.193 ms
+yours   :     7.918 ms  (11.01x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+
+
+===== pair 7 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+62.30, 73.77 W, 1920 MHz, 93 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.715 ms
+yours   :     8.008 ms  (11.08x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+
+
+===== pair 8 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+62.50, 83.10 W, 1920 MHz, 83 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.725 ms
+yours   :     7.802 ms  (11.50x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== pair 8 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+62.10, 41.98 W, 1935 MHz, 99 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.869 ms
+yours   :     7.910 ms  (10.98x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== pair 9 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+63.10, 118.62 W, 1920 MHz, 69 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.503 ms
+yours   :     8.622 ms  (10.03x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+
+
+===== pair 9 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+63.20, 111.49 W, 1920 MHz, 100 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.804 ms
+yours   :     8.023 ms  (10.94x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+
+
+===== pair 10 of 10: v2_bk16 =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+63.50, 110.11 W, 1920 MHz, 77 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.959 ms
+yours   :     8.578 ms  (10.49x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+
+
+===== pair 10 of 10: v1_base =====
+temperature.gpu, power.draw [W], clocks.current.sm [MHz], utilization.gpu [%]
+63.90, 79.89 W, 1920 MHz, 100 %
+
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.354 ms
+yours   :     7.922 ms  (11.15x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+
+
+===== Summary =====
+{
+  "log": "p4-bk8-vs-bk16-GTX1660SUPER-20261210-201011.txt",
+  "runs": {
+    "v1_base": [
+      {
+        "pair": 1,
+        "baseline_ms": 85.9,
+        "time_ms": 7.914,
+        "relative_error": 9.84e-06
+      },
+      {
+        "pair": 2,
+        "baseline_ms": 91.776,
+        "time_ms": 8.132,
+        "relative_error": 9.78e-06
+      },
+      {
+        "pair": 3,
+        "baseline_ms": 88.535,
+        "time_ms": 8.291,
+        "relative_error": 9.78e-06
+      },
+      {
+        "pair": 4,
+        "baseline_ms": 89.79,
+        "time_ms": 7.918,
+        "relative_error": 9.84e-06
+      },
+      {
+        "pair": 5,
+        "baseline_ms": 88.128,
+        "time_ms": 7.862,
+        "relative_error": 9.78e-06
+      },
+      {
+        "pair": 6,
+        "baseline_ms": 89.572,
+        "time_ms": 8.362,
+        "relative_error": 9.89e-06
+      },
+      {
+        "pair": 7,
+        "baseline_ms": 87.193,
+        "time_ms": 7.918,
+        "relative_error": 9.72e-06
+      },
+      {
+        "pair": 8,
+        "baseline_ms": 86.869,
+        "time_ms": 7.91,
+        "relative_error": 9.84e-06
+      },
+      {
+        "pair": 9,
+        "baseline_ms": 86.503,
+        "time_ms": 8.622,
+        "relative_error": 9.72e-06
+      },
+      {
+        "pair": 10,
+        "baseline_ms": 88.354,
+        "time_ms": 7.922,
+        "relative_error": 9.84e-06
+      }
+    ],
+    "v2_bk16": [
+      {
+        "pair": 1,
+        "baseline_ms": 89.389,
+        "time_ms": 8.009,
+        "relative_error": 9.84e-06
+      },
+      {
+        "pair": 2,
+        "baseline_ms": 88.077,
+        "time_ms": 8.884,
+        "relative_error": 9.84e-06
+      },
+      {
+        "pair": 3,
+        "baseline_ms": 91.651,
+        "time_ms": 7.685,
+        "relative_error": 9.84e-06
+      },
+      {
+        "pair": 4,
+        "baseline_ms": 87.598,
+        "time_ms": 7.736,
+        "relative_error": 9.89e-06
+      },
+      {
+        "pair": 5,
+        "baseline_ms": 89.351,
+        "time_ms": 7.747,
+        "relative_error": 9.84e-06
+      },
+      {
+        "pair": 6,
+        "baseline_ms": 87.744,
+        "time_ms": 8.076,
+        "relative_error": 9.78e-06
+      },
+      {
+        "pair": 7,
+        "baseline_ms": 88.715,
+        "time_ms": 8.008,
+        "relative_error": 9.72e-06
+      },
+      {
+        "pair": 8,
+        "baseline_ms": 89.725,
+        "time_ms": 7.802,
+        "relative_error": 9.84e-06
+      },
+      {
+        "pair": 9,
+        "baseline_ms": 87.804,
+        "time_ms": 8.023,
+        "relative_error": 9.72e-06
+      },
+      {
+        "pair": 10,
+        "baseline_ms": 89.959,
+        "time_ms": 8.578,
+        "relative_error": 9.72e-06
+      }
+    ]
+  },
+  "summary": {
+    "v1_base": {
+      "median_ms": 7.92,
+      "min_ms": 7.862,
+      "max_ms": 8.622,
+      "baseline_median_ms": 88.241,
+      "median_speedup_vs_naive": 10.997086220996568,
+      "max_relative_error": 9.89e-06,
+      "passes": 10
+    },
+    "v2_bk16": {
+      "median_ms": 8.0085,
+      "min_ms": 7.685,
+      "max_ms": 8.884,
+      "baseline_median_ms": 89.033,
+      "median_speedup_vs_naive": 11.1196827504497,
+      "max_relative_error": 9.89e-06,
+      "passes": 10
+    }
+  },
+  "v2_speedup_vs_v1": 0.9889492414309796,
+  "v2_time_reduction_percent": -1.1174242424242475
+}
