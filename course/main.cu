@@ -1,29 +1,52 @@
 // ===========================================================================
-// v4_doublebuf.cu -- P3 double buffering (Version A, register-based)
-// Based on v1_base.cu, double-buffered shared memory tile pipeline
-// Works on T4 (no cp.async; cp.async is Ampere-only optional version B)
-// Deliver: v1 + double buffering, PASS + timed
+// v1_base.cu -- Phase 1 version (wamos), the starting point of Phase 2.
+// Measured: RTX 3050 Laptop 8.342 ms (9.04x), Colab T4 8.831 ms (8.38x).
+// Tuned for: NVIDIA GeForce RTX 3050 Laptop GPU (Ampere, sm_86, 4 GB, 75 W).
+//
+// Pipeline (N = 16384, D = 1024, FP32):
+//   1. Y = X * W            2. Z = Y * sigmoid(Y + b)
+//   3. R = Z / max|row Z|   4. out[j] = sum_i R[i][j]
+//
+// 3 kernels, no memset, no atomics (5 kernels + memset in the naive code):
+//   K1 matmul_gate_kernel : stages 1+2. 128x128 output tile per block,
+//        8x8 outputs per thread in registers, shared-memory tiles (BK = 8),
+//        float4 loads, DOUBLE BUFFER prefetch: compute one buffer while loading next.
+//        Gate applied before storing, so Y never hits DRAM.
+//   K2 rownorm_partial_kernel : stages 3+4 (part 1). One warp per row:
+//        row max with warp shuffles, then Z * (1/max) added into per-column
+//        partial sums kept in registers. R is never stored.
+//   K3 finish_columns_kernel  : stages 4 (part 2). Adds the per-block
+//        partial sums and OVERWRITES out, so out needs no memset and the
+//        result is the same on every run (no atomics).
+//
+// Rules kept: only this file edited, no libraries, FP32 only, no cudaMalloc
+// in run(), everything written inside run() every call, naive_* /
+// baseline_run() not called. Sources and AI tools: see NOTES.md.
+//
+// Build & run: scripts\run.bat versions\v1_base.cu   (Linux/WSL/Colab: ./scripts/run.sh versions/v1_base.cu)
 // ===========================================================================
 #include "judge.cuh"
 
-// ---- Kernel 1: matmul + gate, DOUBLE BUFFERED shared memory ---------------
-constexpr int BM = 128;
-constexpr int BN = 128;
-constexpr int BK = 8;
-constexpr int TM = 8;
-constexpr int TN = 8;
-constexpr int K1_THREADS = (BM / TM) * (BN / TN);
-constexpr int AS_LD = BM + 4;
+// ---- Kernel 1: matmul + gate, DOUBLE BUFFER shared memory ------------------
+constexpr int BM = 128;              // output rows per block
+constexpr int BN = 128;              // output cols per block
+constexpr int BK = 8;                // k-step per shared-memory tile
+constexpr int TM = 8;                // outputs per thread (rows)  = 2 groups of 4
+constexpr int TN = 8;                // outputs per thread (cols)  = 2 groups of 4
+constexpr int K1_THREADS = (BM / TM) * (BN / TN);   // 16 x 16 = 256
+constexpr int AS_LD = BM + 4;        // padded row length of the transposed X tile
 
 static_assert(N % BM == 0 && D % BN == 0 && D % BK == 0, "tile sizes must divide the problem");
 static_assert(BM * BK == 4 * K1_THREADS && BK * BN == 4 * K1_THREADS, "one float4 per thread per tile");
 
-__global__ void __launch_bounds__(K1_THREADS, 2)
-matmul_gate_kernel(const float* __restrict X, const float* __restrict W,
-                   const float* __restrict b, float* __restrict Z) {
-    // two shared buffers for double buffering: buf 0 and buf 1
-    __shared__ __align__(16) float As[2][BK][AS_LD];
-    __shared__ __align__(16) float Bs[2][BK][BN];
+__global__ void __launch_bounds__(K1_THREADS)
+matmul_gate_kernel(const float* __restrict__ X, const float* __restrict__ W,
+                   const float* __restrict__ b, float* __restrict__ Z) {
+    // Double buffer for shared memory
+    __shared__ __align__(16) float As0[BK][AS_LD];
+    __shared__ __align__(16) float Bs0[BK][BN];
+    __shared__ __align__(16) float As1[BK][AS_LD];
+    __shared__ __align__(16) float Bs1[BK][BN];
 
     const int tid  = threadIdx.x;
     const int tx   = tid % 16;
@@ -42,66 +65,74 @@ matmul_gate_kernel(const float* __restrict X, const float* __restrict W,
     float acc[TM][TN];
     #pragma unroll
     for (int i = 0; i < TM; ++i)
-        #pragma unroll
-        for (int j = 0; j < TN; ++j) acc[i][j] = 0.0f;
+    #pragma unroll
+    for (int j = 0; j < TN; ++j) acc[i][j] = 0.0f;
 
-    // load the very first tile into buffer 0
-    float4 a_next = *(reinterpret_cast<const float4*>(Xp));
-    float4 b_next = *(reinterpret_cast<const float4*>(Wp));
-
-    int buf = 0;
-    // write first tile to buffer[0]
-    As[buf][a_k4 + 0][a_row] = a_next.x;
-    As[buf][a_k4 + 1][a_row] = a_next.y;
-    As[buf][a_k4 + 2][a_row] = a_next.z;
-    As[buf][a_k4 + 3][a_row] = a_next.w;
-    *(reinterpret_cast<float4*>(&Bs[buf][b_k][b_c4])) = b_next;
+    // load tile 0 into buffer 0
+    float4 a_next = reinterpret_cast<const float4*>(Xp)[0];
+    float4 b_next = reinterpret_cast<const float4*>(Wp)[0];
+    As0[a_k4 + 0][a_row] = a_next.x;
+    As0[a_k4 + 1][a_row] = a_next.y;
+    As0[a_k4 + 2][a_row] = a_next.z;
+    As0[a_k4 + 3][a_row] = a_next.w;
+    reinterpret_cast<float4*>(&Bs0[b_k][b_c4])[0] = b_next;
     __syncthreads();
 
+    bool toggle = true;
     for (int k0 = 0; k0 < D; k0 += BK) {
-        int compute_buf = buf;
-        int prefetch_buf = buf ^ 1; // flip buffer
-
-        // prefetch the next tile into prefetch_buf if not at end
-        if (k0 + BK < D) {
-            a_next = *(reinterpret_cast<const float4*>(Xp + k0 + BK));
-            b_next = *(reinterpret_cast<const float4*>(Wp + (size_t)(k0 + BK) * D));
-
-            As[prefetch_buf][a_k4 + 0][a_row] = a_next.x;
-            As[prefetch_buf][a_k4 + 1][a_row] = a_next.y;
-            As[prefetch_buf][a_k4 + 2][a_row] = a_next.z;
-            As[prefetch_buf][a_k4 + 3][a_row] = a_next.w;
-            *(reinterpret_cast<float4*>(&Bs[prefetch_buf][b_k][b_c4])) = b_next;
+        // compute from active buffer, while prefetch next tile to standby buffer
+        __shared__ __align__(16) float *As, *Bs;
+        if(toggle){
+            As = &As0[0][0];
+            Bs = &Bs0[0][0];
+        }else{
+            As = &As1[0][0];
+            Bs = &Bs1[0][0];
         }
-        __syncthreads(); // prefetch buffer ready before compute uses it
 
-        // compute on compute_buf
+        // prefetch next tile if exists
+        if(k0 + BK < D){
+            float4 a_pref = reinterpret_cast<const float4*>(Xp + k0 + BK)[0];
+            float4 b_pref = reinterpret_cast<const float4*>(Wp + (size_t)(k0 + BK)*D)[0];
+            if(!toggle){
+                As1[a_k4 + 0][a_row] = a_pref.x;
+                As1[a_k4 + 1][a_row] = a_pref.y;
+                As1[a_k4 + 2][a_row] = a_pref.z;
+                As1[a_k4 + 3][a_row] = a_pref.w;
+                reinterpret_cast<float4*>(&Bs1[b_k][b_c4])[0] = b_pref;
+            }else{
+                As0[a_k4 + 0][a_row] = a_pref.x;
+                As0[a_k4 + 1][a_row] = a_pref.y;
+                As0[a_k4 + 2][a_row] = a_pref.z;
+                As0[a_k4 + 3][a_row] = a_pref.w;
+                reinterpret_cast<float4*>(&Bs0[b_k][b_c4])[0] = b_pref;
+            }
+        }
+        __syncthreads();
+
         #pragma unroll
         for (int k = 0; k < BK; ++k) {
-            const float4 a0 = *(reinterpret_cast<const float4*>(&As[compute_buf][k][ty * 4]));
-            const float4 a1 = *(reinterpret_cast<const float4*>(&As[compute_buf][k][64 + ty * 4]));
-            const float4 b0 = *(reinterpret_cast<const float4*>(&Bs[compute_buf][k][tx * 4]));
-            const float4 b1 = *(reinterpret_cast<const float4*>(&Bs[compute_buf][k][64 + tx * 4]));
+            const float4 a0 = reinterpret_cast<const float4*>(As + k * AS_LD + ty * 4);
+            const float4 a1 = reinterpret_cast<const float4*>(As + k * AS_LD + 64 + ty * 4);
+            const float4 b0 = reinterpret_cast<const float4*>(Bs + k * BN + tx * 4);
+            const float4 b1 = reinterpret_cast<const float4*>(Bs + k * BN + 64 + tx * 4);
             const float ar[TM] = {a0.x, a0.y, a0.z, a0.w, a1.x, a1.y, a1.z, a1.w};
             const float br[TN] = {b0.x, b0.y, b0.z, b0.w, b1.x, b1.y, b1.z, b1.w};
             #pragma unroll
             for (int i = 0; i < TM; ++i)
-                #pragma unroll
-                for (int j = 0; j < TN; ++j)
-                    acc[i][j] = fmaf(ar[i], br[j], acc[i][j]);
+            #pragma unroll
+            for (int j = 0; j < TN; ++j) acc[i][j] = fmaf(ar[i], br[j], acc[i][j]);
         }
         __syncthreads();
-
-        buf = prefetch_buf;
+        toggle = !toggle;
     }
 
-    // Epilogue gate, unchanged from v1
+    // Epilogue: gate z = y * sigmoid(y + b)
     float bias[TN];
     #pragma unroll
     for (int g = 0; g < 2; ++g)
-        #pragma unroll
-        for (int j = 0; j < 4; ++j)
-            bias[g * 4 + j] = b[col0 + g * 64 + tx * 4 + j];
+    #pragma unroll
+    for (int j = 0; j < 4; ++j) bias[g * 4 + j] = b[col0 + g * 64 + tx * 4 + j];
 
     #pragma unroll
     for (int i = 0; i < TM; ++i) {
@@ -114,25 +145,25 @@ matmul_gate_kernel(const float* __restrict X, const float* __restrict W,
                 const float y = acc[i][g * 4 + j];
                 z[j] = y / (1.0f + expf(-(y + bias[g * 4 + j])));
             }
-            *(reinterpret_cast<float4*>(&Z[(size_t)row * D + col0 + g * 64 + tx * 4])) =
+            reinterpret_cast<float4*>(&Z[(size_t)row * D + col0 + g * 64 + tx * 4])[0] =
                 make_float4(z[0], z[1], z[2], z[3]);
         }
     }
 }
 
-// ---- Kernel 2: unchanged -----------------------------------------------
+// ---- Kernel 2: row max + normalize + per-block column partial sums --------
 constexpr int K2_WARPS    = 8;
-constexpr int K2_THREADS  = K2_WARPS * 32;
-constexpr int K2_ROWS     = 64;
+constexpr int K2_THREADS  = K2_WARPS * 32;      // 256
+constexpr int K2_ROWS     = 64;                 // rows per block -> N/64 = 256 blocks
 constexpr int K2_BLOCKS   = N / K2_ROWS;
-constexpr int V4_PER_LANE = D / 4 / 32;
+constexpr int V4_PER_LANE = D / 4 / 32;         // 8 float4 = 32 columns per lane
 
-static_assert(N % K2_ROWS == 0 && D % 128 == 0, "kernel 2 assumes fixed shape");
+static_assert(N % K2_ROWS == 0 && D % 128 == 0, "kernel 2 assumes the fixed course shape");
 static_assert((size_t)ND + (size_t)K2_BLOCKS * D <= WS_ELEMS, "workspace too small");
 
 __global__ void __launch_bounds__(K2_THREADS)
-rownorm_partial_kernel(const float* __restrict Z, float* __restrict partial) {
-    __shared__ __align__(16) float part[K2_WARPS][D];
+rownorm_partial_kernel(const float* __restrict__ Z, float* __restrict__ partial) {
+    __shared__ __align__(16) float part[K2_WARPS][D];   // 32 KB
 
     const int lane = threadIdx.x & 31;
     const int w    = threadIdx.x >> 5;
@@ -147,15 +178,15 @@ rownorm_partial_kernel(const float* __restrict Z, float* __restrict partial) {
         float4 v[V4_PER_LANE];
         float mx = 0.0f;
         #pragma unroll
-        for (int q = 0; q < V4_PER_LANE; ++q) {
+        for (int q = 0; q < V4_PER_LANE; ++q) {          // coalesced: lane, lane+32, ...
             v[q] = zr[lane + 32 * q];
             mx = fmaxf(mx, fmaxf(fmaxf(fabsf(v[q].x), fabsf(v[q].y)),
-                                 fmaxf(fabsf(v[q].z), fabsf(v[q].w))));
+            fmaxf(fabsf(v[q].z), fabsf(v[q].w))));
         }
         #pragma unroll
-        for (int off = 16; off > 0; off >>= 1)
+        for (int off = 16; off > 0; off >>= 1)            // warp max, all lanes get it
             mx = fmaxf(mx, __shfl_xor_sync(0xffffffffu, mx, off));
-        const float inv = 1.0f / fmaxf(mx, 1e-12f);
+        const float inv = 1.0f / fmaxf(mx, 1e-12f);       // same 1e-12 floor as the naive code
         #pragma unroll
         for (int q = 0; q < V4_PER_LANE; ++q) {
             acc[q].x = fmaf(v[q].x, inv, acc[q].x);
@@ -167,9 +198,10 @@ rownorm_partial_kernel(const float* __restrict Z, float* __restrict partial) {
 
     #pragma unroll
     for (int q = 0; q < V4_PER_LANE; ++q)
-        *(reinterpret_cast<float4*>(&part[w][(lane + 32 * q) * 4])) = acc[q];
+        reinterpret_cast<float4*>(&part[w][(lane + 32 * q) * 4])[0] = acc[q];
     __syncthreads();
 
+    // Combine the 8 warps and write this block's 1024 partial sums.
     for (int c = threadIdx.x; c < D; c += K2_THREADS) {
         float s = 0.0f;
         #pragma unroll
@@ -178,11 +210,11 @@ rownorm_partial_kernel(const float* __restrict Z, float* __restrict partial) {
     }
 }
 
-// ---- Kernel 3: unchanged -----------------------------------------------
-__global__ void finish_columns_kernel(const float* __restrict partial, float* __restrict out) {
+// ---- Kernel 3: add the partial sums, overwrite out -------------------------
+__global__ void finish_columns_kernel(const float* __restrict__ partial, float* __restrict__ out) {
     __shared__ float sums[8][32];
-    const int lane = threadIdx.x;
-    const int w    = threadIdx.y;
+    const int lane = threadIdx.x;      // 0..31 -> column inside the group
+    const int w    = threadIdx.y;      // 0..7
     const int col  = blockIdx.x * 32 + lane;
     float s = 0.0f;
     for (int p = w; p < K2_BLOCKS; p += 8) s += partial[(size_t)p * D + col];
@@ -192,18 +224,20 @@ __global__ void finish_columns_kernel(const float* __restrict partial, float* __
         float t = 0.0f;
         #pragma unroll
         for (int i = 0; i < 8; ++i) t += sums[i][lane];
-        out[col] = t;
+        out[col] = t;                  // every out element written exactly once
     }
 }
 
-// run(): unchanged
+// ---------------------------------------------------------------------------
+// run(): called by the harness. Writes everything it needs every call.
+// ---------------------------------------------------------------------------
 void run(const Inputs& in, float* out, float* ws) {
-    float* Z       = ws;
-    float* partial = ws + ND;
+    float* Z       = ws;           // N x D, fully overwritten by kernel 1
+    float* partial = ws + ND;      // K2_BLOCKS x D, fully overwritten by kernel 2
 
     matmul_gate_kernel<<<dim3(D / BN, N / BM), K1_THREADS>>>(in.X, in.W, in.b, Z);
     rownorm_partial_kernel<<<K2_BLOCKS, K2_THREADS>>>(Z, partial);
     finish_columns_kernel<<<D / 32, dim3(32, 8)>>>(partial, out);
 }
 
-// No int main() here! harness_main provides main
+int main() { return harness_main(run); }
