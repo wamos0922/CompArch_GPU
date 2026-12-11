@@ -46,8 +46,8 @@ matmul_gate_kernel(const float* __restrict X, const float* __restrict W,
         for (int j = 0; j < TN; ++j) acc[i][j] = 0.0f;
 
     // load the very first tile into buffer 0
-    float4 a_next = reinterpret_cast<const float4&>(Xp);
-    float4 b_next = reinterpret_cast<const float4&>(Wp);
+    float4 a_next = *(reinterpret_cast<const float4*>(Xp));
+    float4 b_next = *(reinterpret_cast<const float4*>(Wp));
 
     int buf = 0;
     // write first tile to buffer[0]
@@ -55,7 +55,7 @@ matmul_gate_kernel(const float* __restrict X, const float* __restrict W,
     As[buf][a_k4 + 1][a_row] = a_next.y;
     As[buf][a_k4 + 2][a_row] = a_next.z;
     As[buf][a_k4 + 3][a_row] = a_next.w;
-    reinterpret_cast<float4&>(Bs[buf][b_k][b_c4]) = b_next;
+    *(reinterpret_cast<float4*>(&Bs[buf][b_k][b_c4])) = b_next;
     __syncthreads();
 
     for (int k0 = 0; k0 < D; k0 += BK) {
@@ -64,24 +64,24 @@ matmul_gate_kernel(const float* __restrict X, const float* __restrict W,
 
         // prefetch the next tile into prefetch_buf if not at end
         if (k0 + BK < D) {
-            a_next = reinterpret_cast<const float4&>(Xp + k0 + BK);
-            b_next = reinterpret_cast<const float4&>(Wp + (size_t)(k0 + BK) * D);
+            a_next = *(reinterpret_cast<const float4*>(Xp + k0 + BK));
+            b_next = *(reinterpret_cast<const float4*>(Wp + (size_t)(k0 + BK) * D));
 
             As[prefetch_buf][a_k4 + 0][a_row] = a_next.x;
             As[prefetch_buf][a_k4 + 1][a_row] = a_next.y;
             As[prefetch_buf][a_k4 + 2][a_row] = a_next.z;
             As[prefetch_buf][a_k4 + 3][a_row] = a_next.w;
-            reinterpret_cast<float4&>(Bs[prefetch_buf][b_k][b_c4]) = b_next;
+            *(reinterpret_cast<float4*>(&Bs[prefetch_buf][b_k][b_c4])) = b_next;
         }
         __syncthreads(); // prefetch buffer ready before compute uses it
 
         // compute on compute_buf
         #pragma unroll
         for (int k = 0; k < BK; ++k) {
-            const float4 a0 = reinterpret_cast<const float4&>(&As[compute_buf][k][ty * 4]);
-            const float4 a1 = reinterpret_cast<const float4&>(&As[compute_buf][k][64 + ty * 4]);
-            const float4 b0 = reinterpret_cast<const float4&>(&Bs[compute_buf][k][tx * 4]);
-            const float4 b1 = reinterpret_cast<const float4&>(&Bs[compute_buf][k][64 + tx * 4]);
+            const float4 a0 = *(reinterpret_cast<const float4*>(&As[compute_buf][k][ty * 4]));
+            const float4 a1 = *(reinterpret_cast<const float4*>(&As[compute_buf][k][64 + ty * 4]));
+            const float4 b0 = *(reinterpret_cast<const float4*>(&Bs[compute_buf][k][tx * 4]));
+            const float4 b1 = *(reinterpret_cast<const float4*>(&Bs[compute_buf][k][64 + tx * 4]));
             const float ar[TM] = {a0.x, a0.y, a0.z, a0.w, a1.x, a1.y, a1.z, a1.w};
             const float br[TN] = {b0.x, b0.y, b0.z, b0.w, b1.x, b1.y, b1.z, b1.w};
             #pragma unroll
@@ -114,7 +114,7 @@ matmul_gate_kernel(const float* __restrict X, const float* __restrict W,
                 const float y = acc[i][g * 4 + j];
                 z[j] = y / (1.0f + expf(-(y + bias[g * 4 + j])));
             }
-            reinterpret_cast<float4&>(&Z[(size_t)row * D + col0 + g * 64 + tx * 4]) =
+            *(reinterpret_cast<float4*>(&Z[(size_t)row * D + col0 + g * 64 + tx * 4])) =
                 make_float4(z[0], z[1], z[2], z[3]);
         }
     }
@@ -167,7 +167,7 @@ rownorm_partial_kernel(const float* __restrict Z, float* __restrict partial) {
 
     #pragma unroll
     for (int q = 0; q < V4_PER_LANE; ++q)
-        reinterpret_cast<float4&>(&part[w][(lane + 32 * q) * 4]) = acc[q];
+        *(reinterpret_cast<float4*>(&part[w][(lane + 32 * q) * 4])) = acc[q];
     __syncthreads();
 
     for (int c = threadIdx.x; c < D; c += K2_THREADS) {
@@ -206,7 +206,4 @@ void run(const Inputs& in, float* out, float* ws) {
     finish_columns_kernel<<<D / 32, dim3(32, 8)>>>(partial, out);
 }
 
-int main() { return harness_main(run); }
-
-
-int main() { return harness_main(run); }
+// No int main() here! harness_main provides main
