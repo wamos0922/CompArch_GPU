@@ -1,165 +1,209 @@
 // ===========================================================================
-// main.cu -- 여러분이 수정하는 유일한 파일 / the only file you edit
-// ===========================================================================
-//
-// [한국어]
-// 이 파일은 파이프라인 전체(단계 1~4)를 계산합니다.
-// 처음 상태는 이미 정답을 내는 naive 구현입니다.
-// 목표: 결과를 바꾸지 않고, 여러분의 GPU에서 더 빠르게 만드는 것.
-//
-// 입력 (GPU 메모리, row-major, FP32)
-//   X : N x D  (16384 x 1024)
-//   W : D x D  (1024 x 1024)
-//   b : D      (1024)
-//
-// 단계
-//   1. 행렬 곱    Y[i][j] = X[i][0]*W[0][j] + ... + X[i][D-1]*W[D-1][j]   (N x D)
-//   2. 게이트     Z[i][j] = Y[i][j] * sigmoid(Y[i][j] + b[j])              (N x D)
-//                 sigmoid(x) = 1 / (1 + e^(-x))  -> 항상 0과 1 사이
-//   3. 행 정규화  R[i][j] = Z[i][j] / max_k |Z[i][k]|                      (N x D)
-//                 (각 행을 그 행의 절댓값 최댓값으로 나눔 -> -1 ~ 1)
-//   4. 열 합      out[j]  = R[0][j] + R[1][j] + ... + R[N-1][j]            (D)
-//
-// run()에 대한 약속
-//   - 최종 결과 out(D개)만 검사합니다. Y, Z, R은 검사하지 않습니다.
-//   - out과 ws는 매 호출 전에 쓰레기 값으로 채워집니다. 필요한 값은
-//     run() 안에서 직접 써야 합니다 (예: 합을 구하기 전에 out을 0으로).
-//   - ws: 자유롭게 쓸 수 있는 작업 공간 (3*N*D + N 개의 float).
-//   - 시간은 run() 호출부터 GPU 작업이 모두 끝날 때까지(end-to-end) 잽니다.
-//     커널 사이의 빈 시간도 포함됩니다.
-//
-// 규칙
-//   - 이 파일만 수정합니다. judge.cuh는 수정하지 않습니다.
-//   - 직접 작성한 CUDA 커널만 사용합니다 (cuBLAS, CUTLASS, CUB, Thrust 등 금지).
-//   - judge.cuh의 naive_* 함수와 baseline_run()을 호출하지 않습니다.
-//   - 모든 계산은 FP32로 합니다.
-//
-// 디버깅 팁
-//   결과가 FAIL이면, 의심되는 단계만 처음의 naive 코드로 되돌려 보세요.
-//   (원래 코드는 judge.cuh의 2번 구역에 그대로 있습니다.)
-//   그러면 어느 단계에서 틀렸는지 좁혀 갈 수 있습니다.
-//
-// [English]
-// This file computes the whole pipeline (stages 1-4) above.
-// It starts as a naive implementation that already produces the right answer.
-// Goal: make it faster on your GPU without changing the result.
-//   - Only the final out (D values) is checked; Y, Z and R are not.
-//   - out and ws are filled with garbage before every call; write everything
-//     you need inside run() (e.g. zero out before summing into it).
-//   - ws is free scratch space: 3*N*D + N floats.
-//   - Time is end-to-end: from calling run() until all GPU work has finished.
-//   - Edit only this file. No libraries. Do not call naive_* or baseline_run().
-//     FP32 only.
-//   - If you get FAIL, put the naive code back for the stage you suspect
-//     (it is in section 2 of judge.cuh) to find which stage is wrong.
-//
-// Build & run:  nvcc -O3 -arch=native -lineinfo -o main main.cu && ./main
+// v4_doublebuf.cu -- P3 double buffering (Version A, register-based)
+// Based on v1_base.cu, double-buffered shared memory tile pipeline
+// Works on T4 (no cp.async; cp.async is Ampere-only optional version B)
+// Deliver: v1 + double buffering, PASS + timed
 // ===========================================================================
 #include "judge.cuh"
 
-// ---------------------------------------------------------------------------
-// 단계 1: 행렬 곱 / Stage 1: matrix multiply      Y = X * W
-// 출력 원소 하나당 스레드 하나. 각 스레드가 X의 한 행과 W의 한 열을
-// global memory에서 직접 읽어 1024번 곱하고 더합니다.
-// One thread per output element; each reads a row of X and a column of W.
-// ---------------------------------------------------------------------------
-__global__ void gemm_kernel(const float* X, const float* W, float* Y) {
-    int row = blockIdx.y * blockDim.y + threadIdx.y;
-    int col = blockIdx.x * blockDim.x + threadIdx.x;
-    if (row < N && col < D) {
-        float acc = 0.0f;
-        for (int k = 0; k < D; ++k)
-            acc += X[(size_t)row * D + k] * W[(size_t)k * D + col];
-        Y[(size_t)row * D + col] = acc;
+// ---- Kernel 1: matmul + gate, DOUBLE BUFFERED shared memory ---------------
+constexpr int BM = 128;
+constexpr int BN = 128;
+constexpr int BK = 8;
+constexpr int TM = 8;
+constexpr int TN = 8;
+constexpr int K1_THREADS = (BM / TM) * (BN / TN);
+constexpr int AS_LD = BM + 4;
+
+static_assert(N % BM == 0 && D % BN == 0 && D % BK == 0, "tile sizes must divide the problem");
+static_assert(BM * BK == 4 * K1_THREADS && BK * BN == 4 * K1_THREADS, "one float4 per thread per tile");
+
+__global__ void __launch_bounds__(K1_THREADS, 2)
+matmul_gate_kernel(const float* __restrict X, const float* __restrict W,
+                   const float* __restrict b, float* __restrict Z) {
+    // two shared buffers for double buffering: buf 0 and buf 1
+    __shared__ __align__(16) float As[2][BK][AS_LD];
+    __shared__ __align__(16) float Bs[2][BK][BN];
+
+    const int tid  = threadIdx.x;
+    const int tx   = tid % 16;
+    const int ty   = tid / 16;
+    const int row0 = blockIdx.y * BM;
+    const int col0 = blockIdx.x * BN;
+
+    const int a_row = tid / 2;
+    const int a_k4  = (tid % 2) * 4;
+    const int b_k   = tid / 32;
+    const int b_c4  = (tid % 32) * 4;
+
+    const float* Xp = X + (size_t)(row0 + a_row) * D + a_k4;
+    const float* Wp = W + (size_t)b_k * D + col0 + b_c4;
+
+    float acc[TM][TN];
+    #pragma unroll
+    for (int i = 0; i < TM; ++i)
+        #pragma unroll
+        for (int j = 0; j < TN; ++j) acc[i][j] = 0.0f;
+
+    // load the very first tile into buffer 0
+    float4 a_next = *(reinterpret_cast<const float4*>(Xp));
+    float4 b_next = *(reinterpret_cast<const float4*>(Wp));
+
+    int buf = 0;
+    // write first tile to buffer[0]
+    As[buf][a_k4 + 0][a_row] = a_next.x;
+    As[buf][a_k4 + 1][a_row] = a_next.y;
+    As[buf][a_k4 + 2][a_row] = a_next.z;
+    As[buf][a_k4 + 3][a_row] = a_next.w;
+    *(reinterpret_cast<float4*>(&Bs[buf][b_k][b_c4])) = b_next;
+    __syncthreads();
+
+    for (int k0 = 0; k0 < D; k0 += BK) {
+        int compute_buf = buf;
+        int prefetch_buf = buf ^ 1; // flip buffer
+
+        // prefetch the next tile into prefetch_buf if not at end
+        if (k0 + BK < D) {
+            a_next = *(reinterpret_cast<const float4*>(Xp + k0 + BK));
+            b_next = *(reinterpret_cast<const float4*>(Wp + (size_t)(k0 + BK) * D));
+
+            As[prefetch_buf][a_k4 + 0][a_row] = a_next.x;
+            As[prefetch_buf][a_k4 + 1][a_row] = a_next.y;
+            As[prefetch_buf][a_k4 + 2][a_row] = a_next.z;
+            As[prefetch_buf][a_k4 + 3][a_row] = a_next.w;
+            *(reinterpret_cast<float4*>(&Bs[prefetch_buf][b_k][b_c4])) = b_next;
+        }
+        __syncthreads(); // prefetch buffer ready before compute uses it
+
+        // compute on compute_buf
+        #pragma unroll
+        for (int k = 0; k < BK; ++k) {
+            const float4 a0 = *(reinterpret_cast<const float4*>(&As[compute_buf][k][ty * 4]));
+            const float4 a1 = *(reinterpret_cast<const float4*>(&As[compute_buf][k][64 + ty * 4]));
+            const float4 b0 = *(reinterpret_cast<const float4*>(&Bs[compute_buf][k][tx * 4]));
+            const float4 b1 = *(reinterpret_cast<const float4*>(&Bs[compute_buf][k][64 + tx * 4]));
+            const float ar[TM] = {a0.x, a0.y, a0.z, a0.w, a1.x, a1.y, a1.z, a1.w};
+            const float br[TN] = {b0.x, b0.y, b0.z, b0.w, b1.x, b1.y, b1.z, b1.w};
+            #pragma unroll
+            for (int i = 0; i < TM; ++i)
+                #pragma unroll
+                for (int j = 0; j < TN; ++j)
+                    acc[i][j] = fmaf(ar[i], br[j], acc[i][j]);
+        }
+        __syncthreads();
+
+        buf = prefetch_buf;
+    }
+
+    // Epilogue gate, unchanged from v1
+    float bias[TN];
+    #pragma unroll
+    for (int g = 0; g < 2; ++g)
+        #pragma unroll
+        for (int j = 0; j < 4; ++j)
+            bias[g * 4 + j] = b[col0 + g * 64 + tx * 4 + j];
+
+    #pragma unroll
+    for (int i = 0; i < TM; ++i) {
+        const int row = row0 + (i / 4) * 64 + ty * 4 + (i % 4);
+        #pragma unroll
+        for (int g = 0; g < 2; ++g) {
+            float z[4];
+            #pragma unroll
+            for (int j = 0; j < 4; ++j) {
+                const float y = acc[i][g * 4 + j];
+                z[j] = y / (1.0f + expf(-(y + bias[g * 4 + j])));
+            }
+            *(reinterpret_cast<float4*>(&Z[(size_t)row * D + col0 + g * 64 + tx * 4])) =
+                make_float4(z[0], z[1], z[2], z[3]);
+        }
     }
 }
 
-// ---------------------------------------------------------------------------
-// 단계 2: 게이트 / Stage 2: gate      Z = Y * sigmoid(Y + b)
-// 원소 하나당 스레드 하나. 원소마다 독립적인 계산입니다.
-// y / (1 + e^-(y+b)) 는 y * sigmoid(y + b) 와 같습니다.
-// One thread per element; every element is independent.
-// ---------------------------------------------------------------------------
-__global__ void gate_kernel(const float* Y, const float* b, float* Z) {
-    size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-    if (e < ND) {
-        int j = (int)(e % D);  // 열 번호 / column index
-        float y = Y[e];
-        Z[e] = y / (1.0f + expf(-(y + b[j])));
-    }
-}
+// ---- Kernel 2: unchanged -----------------------------------------------
+constexpr int K2_WARPS    = 8;
+constexpr int K2_THREADS  = K2_WARPS * 32;
+constexpr int K2_ROWS     = 64;
+constexpr int K2_BLOCKS   = N / K2_ROWS;
+constexpr int V4_PER_LANE = D / 4 / 32;
 
-// ---------------------------------------------------------------------------
-// 단계 3-1: 행별 최댓값 / Stage 3a: row maximum      m[i] = max_j |Z[i][j]|
-// 행 하나당 스레드 하나. 각 스레드가 자기 행의 1024개 값을 순서대로 훑습니다.
-// One thread per row; each walks its 1024 values in order.
-// ---------------------------------------------------------------------------
-__global__ void rowmax_kernel(const float* Z, float* m) {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i < N) {
+static_assert(N % K2_ROWS == 0 && D % 128 == 0, "kernel 2 assumes fixed shape");
+static_assert((size_t)ND + (size_t)K2_BLOCKS * D <= WS_ELEMS, "workspace too small");
+
+__global__ void __launch_bounds__(K2_THREADS)
+rownorm_partial_kernel(const float* __restrict Z, float* __restrict partial) {
+    __shared__ __align__(16) float part[K2_WARPS][D];
+
+    const int lane = threadIdx.x & 31;
+    const int w    = threadIdx.x >> 5;
+    const int rowStart = blockIdx.x * K2_ROWS;
+
+    float4 acc[V4_PER_LANE];
+    #pragma unroll
+    for (int q = 0; q < V4_PER_LANE; ++q) acc[q] = make_float4(0.f, 0.f, 0.f, 0.f);
+
+    for (int r = w; r < K2_ROWS; r += K2_WARPS) {
+        const float4* zr = reinterpret_cast<const float4*>(Z + (size_t)(rowStart + r) * D);
+        float4 v[V4_PER_LANE];
         float mx = 0.0f;
-        for (int j = 0; j < D; ++j)
-            mx = fmaxf(mx, fabsf(Z[(size_t)i * D + j]));
-        m[i] = mx;
+        #pragma unroll
+        for (int q = 0; q < V4_PER_LANE; ++q) {
+            v[q] = zr[lane + 32 * q];
+            mx = fmaxf(mx, fmaxf(fmaxf(fabsf(v[q].x), fabsf(v[q].y)),
+                                 fmaxf(fabsf(v[q].z), fabsf(v[q].w))));
+        }
+        #pragma unroll
+        for (int off = 16; off > 0; off >>= 1)
+            mx = fmaxf(mx, __shfl_xor_sync(0xffffffffu, mx, off));
+        const float inv = 1.0f / fmaxf(mx, 1e-12f);
+        #pragma unroll
+        for (int q = 0; q < V4_PER_LANE; ++q) {
+            acc[q].x = fmaf(v[q].x, inv, acc[q].x);
+            acc[q].y = fmaf(v[q].y, inv, acc[q].y);
+            acc[q].z = fmaf(v[q].z, inv, acc[q].z);
+            acc[q].w = fmaf(v[q].w, inv, acc[q].w);
+        }
+    }
+
+    #pragma unroll
+    for (int q = 0; q < V4_PER_LANE; ++q)
+        *(reinterpret_cast<float4*>(&part[w][(lane + 32 * q) * 4])) = acc[q];
+    __syncthreads();
+
+    for (int c = threadIdx.x; c < D; c += K2_THREADS) {
+        float s = 0.0f;
+        #pragma unroll
+        for (int ww = 0; ww < K2_WARPS; ++ww) s += part[ww][c];
+        partial[(size_t)blockIdx.x * D + c] = s;
     }
 }
 
-// ---------------------------------------------------------------------------
-// 단계 3-2: 행 정규화 / Stage 3b: normalize      R[i][j] = Z[i][j] / m[i]
-// 원소 하나당 스레드 하나. 행 전체가 0인 경우를 대비해 1e-12보다 작게 나누지 않습니다.
-// One thread per element; never divides by less than 1e-12.
-// ---------------------------------------------------------------------------
-__global__ void rownorm_kernel(const float* Z, const float* m, float* R) {
-    size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-    if (e < ND) {
-        int i = (int)(e / D);  // 행 번호 / row index
-        R[e] = Z[e] / fmaxf(m[i], 1e-12f);
+// ---- Kernel 3: unchanged -----------------------------------------------
+__global__ void finish_columns_kernel(const float* __restrict partial, float* __restrict out) {
+    __shared__ float sums[8][32];
+    const int lane = threadIdx.x;
+    const int w    = threadIdx.y;
+    const int col  = blockIdx.x * 32 + lane;
+    float s = 0.0f;
+    for (int p = w; p < K2_BLOCKS; p += 8) s += partial[(size_t)p * D + col];
+    sums[w][lane] = s;
+    __syncthreads();
+    if (w == 0) {
+        float t = 0.0f;
+        #pragma unroll
+        for (int i = 0; i < 8; ++i) t += sums[i][lane];
+        out[col] = t;
     }
 }
 
-// ---------------------------------------------------------------------------
-// 단계 4: 열 합 / Stage 4: column sum      out[j] = R[0][j] + ... + R[N-1][j]
-// 원소 하나당 스레드 하나가 atomicAdd로 자기 열의 합에 더합니다.
-// out은 미리 0으로 초기화되어 있어야 합니다 (run()에서 처리).
-// One thread per element adds into its column with atomicAdd;
-// out must be zeroed first (done in run()).
-// ---------------------------------------------------------------------------
-__global__ void colsum_kernel(const float* R, float* out) {
-    size_t e = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-    if (e < ND) {
-        int j = (int)(e % D);
-        atomicAdd(&out[j], R[e]);
-    }
-}
-
-// ---------------------------------------------------------------------------
-// run(): 하니스가 호출하는 함수. 단계 1~4를 계산해 out(D개)에 씁니다.
-// Called by the harness. Computes stages 1-4 and writes out (D floats).
-// ---------------------------------------------------------------------------
+// run(): unchanged
 void run(const Inputs& in, float* out, float* ws) {
-    const int T = 256;                                            // 블록당 스레드 / threads per block
-    const unsigned elem_blocks = (unsigned)((ND + T - 1) / T);    // 원소당 스레드 하나 / one per element
-    const unsigned row_blocks  = (unsigned)((N + T - 1) / T);     // 행당 스레드 하나 / one per row
+    float* Z       = ws;
+    float* partial = ws + ND;
 
-    // 작업 공간 배치 / workspace layout
-    float* Y = ws;           // N x D
-    float* Z = ws + ND;      // N x D
-    float* R = ws + 2 * ND;  // N x D
-    float* m = ws + 3 * ND;  // N  (행별 최댓값 / row maxima)
-
-    // 단계 1 / stage 1: 16 x 16 스레드 블록이 Y의 16 x 16 조각을 맡음
-    gemm_kernel<<<dim3(D / 16, N / 16), dim3(16, 16)>>>(in.X, in.W, Y);
-
-    // 단계 2 / stage 2
-    gate_kernel<<<elem_blocks, T>>>(Y, in.b, Z);
-
-    // 단계 3 / stage 3: 최댓값을 모두 구한 뒤에 나누기 시작
-    rowmax_kernel<<<row_blocks, T>>>(Z, m);
-    rownorm_kernel<<<elem_blocks, T>>>(Z, m, R);
-
-    // 단계 4 / stage 4: out은 쓰레기 값으로 시작하므로 먼저 0으로
-    cudaMemsetAsync(out, 0, D * sizeof(float));
-    colsum_kernel<<<elem_blocks, T>>>(R, out);
+    matmul_gate_kernel<<<dim3(D / BN, N / BM), K1_THREADS>>>(in.X, in.W, in.b, Z);
+    rownorm_partial_kernel<<<K2_BLOCKS, K2_THREADS>>>(Z, partial);
+    finish_columns_kernel<<<D / 32, dim3(32, 8)>>>(partial, out);
 }
 
-int main() { return harness_main(run); }
+// No int main() here! harness_main provides main
