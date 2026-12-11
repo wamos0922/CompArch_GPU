@@ -42,7 +42,7 @@ static_assert(BM * BK == 4 * K1_THREADS && BK * BN == 4 * K1_THREADS, "one float
 __global__ void __launch_bounds__(K1_THREADS)
 matmul_gate_kernel(const float* __restrict__ X, const float* __restrict__ W,
                    const float* __restrict__ b, float* __restrict__ Z) {
-    // Double buffer for shared memory
+    // Double buffer
     __shared__ __align__(16) float As0[BK][AS_LD];
     __shared__ __align__(16) float Bs0[BK][BN];
     __shared__ __align__(16) float As1[BK][AS_LD];
@@ -68,7 +68,7 @@ matmul_gate_kernel(const float* __restrict__ X, const float* __restrict__ W,
     #pragma unroll
     for (int j = 0; j < TN; ++j) acc[i][j] = 0.0f;
 
-    // load tile 0 into buffer 0
+    // first tile into buffer 0
     float4 a_next = reinterpret_cast<const float4*>(Xp)[0];
     float4 b_next = reinterpret_cast<const float4*>(Wp)[0];
     As0[a_k4 + 0][a_row] = a_next.x;
@@ -78,44 +78,34 @@ matmul_gate_kernel(const float* __restrict__ X, const float* __restrict__ W,
     reinterpret_cast<float4*>(&Bs0[b_k][b_c4])[0] = b_next;
     __syncthreads();
 
-    bool toggle = true;
+    bool use_buf0 = true;
     for (int k0 = 0; k0 < D; k0 += BK) {
-        // compute from active buffer, while prefetch next tile to standby buffer
-        __shared__ __align__(16) float *As, *Bs;
-        if(toggle){
-            As = &As0[0][0];
-            Bs = &Bs0[0][0];
-        }else{
-            As = &As1[0][0];
-            Bs = &Bs1[0][0];
-        }
+        // pick active buffer
+        auto& As = use_buf0 ? As0 : As1;
+        auto& Bs = use_buf0 ? Bs0 : Bs1;
 
-        // prefetch next tile if exists
-        if(k0 + BK < D){
+        // prefetch next tile to the other buffer if not at end
+        if (k0 + BK < D) {
             float4 a_pref = reinterpret_cast<const float4*>(Xp + k0 + BK)[0];
             float4 b_pref = reinterpret_cast<const float4*>(Wp + (size_t)(k0 + BK)*D)[0];
-            if(!toggle){
-                As1[a_k4 + 0][a_row] = a_pref.x;
-                As1[a_k4 + 1][a_row] = a_pref.y;
-                As1[a_k4 + 2][a_row] = a_pref.z;
-                As1[a_k4 + 3][a_row] = a_pref.w;
-                reinterpret_cast<float4*>(&Bs1[b_k][b_c4])[0] = b_pref;
-            }else{
-                As0[a_k4 + 0][a_row] = a_pref.x;
-                As0[a_k4 + 1][a_row] = a_pref.y;
-                As0[a_k4 + 2][a_row] = a_pref.z;
-                As0[a_k4 + 3][a_row] = a_pref.w;
-                reinterpret_cast<float4*>(&Bs0[b_k][b_c4])[0] = b_pref;
-            }
+            auto& As_dst = use_buf0 ? As1 : As0;
+            auto& Bs_dst = use_buf0 ? Bs1 : Bs0;
+            As_dst[a_k4 + 0][a_row] = a_pref.x;
+            As_dst[a_k4 + 1][a_row] = a_pref.y;
+            As_dst[a_k4 + 2][a_row] = a_pref.z;
+            As_dst[a_k4 + 3][a_row] = a_pref.w;
+            reinterpret_cast<float4*>(&Bs_dst[b_k][b_c4])[0] = b_pref;
         }
         __syncthreads();
 
+        // 👉 这里和原版 v1_base 保持一模一样的读取方式，修复编译报错
         #pragma unroll
         for (int k = 0; k < BK; ++k) {
-            const float4 a0 = reinterpret_cast<const float4*>(As + k * AS_LD + ty * 4);
-            const float4 a1 = reinterpret_cast<const float4*>(As + k * AS_LD + 64 + ty * 4);
-            const float4 b0 = reinterpret_cast<const float4*>(Bs + k * BN + tx * 4);
-            const float4 b1 = reinterpret_cast<const float4*>(Bs + k * BN + 64 + tx * 4);
+            const float4 a0 = reinterpret_cast<const float4*>(&As[k][ty * 4])[0];
+            const float4 a1 = reinterpret_cast<const float4*>(&As[k][64 + ty * 4])[0];
+            const float4 b0 = reinterpret_cast<const float4*>(&Bs[k][tx * 4])[0];
+            const float4 b1 = reinterpret_cast<const float4*>(&Bs[k][64 + tx * 4])[0];
+
             const float ar[TM] = {a0.x, a0.y, a0.z, a0.w, a1.x, a1.y, a1.z, a1.w};
             const float br[TN] = {b0.x, b0.y, b0.z, b0.w, b1.x, b1.y, b1.z, b1.w};
             #pragma unroll
@@ -124,7 +114,7 @@ matmul_gate_kernel(const float* __restrict__ X, const float* __restrict__ W,
             for (int j = 0; j < TN; ++j) acc[i][j] = fmaf(ar[i], br[j], acc[i][j]);
         }
         __syncthreads();
-        toggle = !toggle;
+        use_buf0 = !use_buf0;
     }
 
     // Epilogue: gate z = y * sigmoid(y + b)
