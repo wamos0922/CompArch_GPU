@@ -21,6 +21,10 @@ Speedup = baseline time / your time, from the same run on the same GPU.
 | v2 | `versions/v2_bk16.cu` | Wam (P4 code) | RTX 3050 Laptop, Dec 11 | 73.492 | 7.862 | 9.34x | 5/5 | BK16 on Ampere: −0.49 ms vs v1 (128 regs, 0 spills; runs 7.558 to 7.946 ms) | [log](logs/v2_bk16-WAM-LAPTOP-20261211-233038.txt) |
 | v3 | `versions/v3_warptile.cu` | Wam (P2 code) | RTX 3050 Laptop, Dec 11 | 73.672 | 8.238 | 8.96x | 5/5 | warp tiling on Ampere: −0.11 ms vs v1 (124 regs; runs 8.056 to 8.499 ms). On Colab T4 it gave no gain | [log](logs/v3_warptile-WAM-LAPTOP-20261211-233100.txt) |
 | v5 | `versions/v5_warptile_bk16.cu` | Wam | RTX 3050 Laptop, Dec 11 | 73.586 | **7.730** | **9.51x** | 5/5 | **Partial combine: P2 warp tiling (v3) + P4 BK16 (v2) only. P3 double buffering NOT included yet (waiting for v4).** −0.62 ms (−7.4%) vs v1 in the same session. 127 regs, 16640 B smem, 0 spills (runs 7.593 to 7.943 ms) | [log](logs/v5_warptile_bk16-WAM-LAPTOP-20261211-233213.txt) |
+| v1 | `versions/v1_base.cu` | Wam | Colab T4, Dec 10 | 67.899 | 8.471 | 8.02x | 5/5 | same Colab session as the T4 v2/v3/v5 rows below | Colab output |
+| v2 | `versions/v2_bk16.cu` | Wam (P4 code) | Colab T4, Dec 10 | 68.682 / 68.662 | 8.153 / 8.197 | 8.42x / 8.38x | 5/5 each | two runs in the same session (an earlier session: 8.224 ms, 8.35x). BK16 beats v1 on T4 too | Colab output |
+| v3 | `versions/v3_warptile.cu` | Wam (P2 code) | Colab T4, Dec 10 | 69.489 / 69.486 | 8.307 / 8.430 | 8.37x / 8.24x | 5/5 each | two runs (earlier session: 8.448 ms, 8.18x). Warp tiling: no clear gain on Turing (T4) | Colab output |
+| v5 | `versions/v5_warptile_bk16.cu` | Wam | Colab T4, Dec 10 | 69.489 / 70.398 | 8.207 / 8.340 | 8.47x / 8.44x | 5/5 each | partial combine P2 + P4 (no P3 yet). Two runs (earlier session: 8.213 ms, 8.41x). Same as v2 within noise on T4 | Colab output |
 | v6 | `versions/v6_combined.cu` | Wam | | | | | | final combine: v5 + P3 double buffering (v4), after v4 is merged | |
 
 ## Time per kernel (P5, from nsys)
