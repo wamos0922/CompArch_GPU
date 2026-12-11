@@ -21,7 +21,13 @@ Speedup = baseline time / your time, from the same run on the same GPU.
 
 | Version | GPU | matmul_gate_kernel | rownorm_partial_kernel | finish_columns_kernel | Total |
 |---|---|---|---|---|---|
-| v1 | RTX 3050 Laptop | | | | 8.342 ms |
+| naive | RTX 3050 Laptop | 79.342 ms |2.354 ms|0.447 ms | 82.143 ms |
+| naive | T4 |73.160 ms |1.448 ms|0.435 ms | 75.044 ms |
+
+| Version | GPU | matmul_gate_kernel | rownorm_partial_kernel | finish_columns_kernel | Total |
+|---|---|---|---|---|---|
+| v1 | RTX 3050 Laptop |7.802 ms |0.400 ms|0.007 ms | 8.210 ms |
+| v1 | T4 |7.235450 ms |0.264526 ms |0.006910 ms | 7.506886 ms |
 
 ## Tuning sweep (P4)
 
