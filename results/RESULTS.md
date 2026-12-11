@@ -19,15 +19,23 @@ Speedup = baseline time / your time, from the same run on the same GPU.
 
 ## Time per kernel (P5, from nsys)
 
-| Version | GPU | matmul_gate_kernel | rownorm_partial_kernel | finish_columns_kernel | Total |
-|---|---|---|---|---|---|
-| naive | RTX 3050 Laptop | 79.342 ms |2.354 ms|0.447 ms | 82.143 ms |
-| naive | T4 |73.160 ms |1.448 ms|0.435 ms | 75.044 ms |
+| Version | GPU | matmul_gate_kernel | rownorm_partial_kernel | finish_columns_kernel | Total | notes|
+|---|---|---|---|---|---|---|
+| naive | RTX 3050 Laptop | 79.342 ms |2.354 ms|0.447 ms | 82.143 ms | [log](logs/main-WAM-LAPTOP-20261210-180451.txt) |
+| naive | T4 |73.160 ms |1.448 ms|0.435 ms | 75.044 ms | [log](logs/base_T4_nsys_20261210.txt)|
 
-| Version | GPU | matmul_gate_kernel | rownorm_partial_kernel | finish_columns_kernel | Total |
-|---|---|---|---|---|---|
-| v1 | RTX 3050 Laptop |7.802 ms |0.400 ms|0.007 ms | 8.210 ms |
-| v1 | T4 |7.235450 ms |0.264526 ms |0.006910 ms | 7.506886 ms |
+In the naive table, `matmul_gate` is `naive_gemm` + `naive_gate`,
+`rownorm_partial` is `naive_rowmax` + `naive_rownorm`, and
+`finish_columns` is `naive_colsum`.
+
+| Version | GPU | matmul_gate_kernel | rownorm_partial_kernel | finish_columns_kernel | Total |notes|
+|---|---|---|---|---|---|---|
+| v1 | RTX 3050 Laptop |7.802 ms |0.400 ms|0.007 ms | 8.210 ms | [log](logs/main-WAM-LAPTOP-20261210-180451.txt)|
+| v1 | T4 |7.235 ms |0.265 ms |0.007 ms | 7.507 ms | [log](logs/v1_T4_nsys_20261210.txt)|
+
+All kernel times are averages per launch. On Colab T4, GPU clock
+variation contributed to a spread in `matmul_gate_kernel` timings
+(7.235 ms average, 7.827 ms median, 5.957 ms minimum).
 
 ## Tuning sweep (P4)
 
