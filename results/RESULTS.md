@@ -17,7 +17,11 @@ Speedup = baseline time / your time, from the same run on the same GPU.
 | v1 | `versions/v1_base.cu` | Haikal | Colab T4, Dec 10 | 68.843 | 8.379 | 8.22x | 5/5 | same session as v3 below, for a fair comparison (runs 8.318 to 8.446 ms). Re-run right after: median 8.656 ms, 8.20x (runs 6.46 outlier, then 8.558 to 8.751): run-to-run noise on Colab is ~0.3 ms | Colab output |
 | v3 | `versions/v3_warptile.cu` | Haikal | Colab T4, Dec 10 | 68.910 | 8.411 | 8.19x | 5/5 | warp tiling (Kernel 10): 8 warps as 4×2, each owns a 32×64 sub-tile, threads 4×8 inside it with 2×2 pieces of 4×4. Same 8×8 outputs/thread, loads and gate as v1; a warp reads 384 B of shared memory per k instead of 576 B. **Same time as v1 within noise** (runs 8.207 to 8.432 ms). Re-run right after v1's re-run: median 8.683 ms, 8.24x (v1: 8.656 ms, 8.20x; runs 6.775 outlier, others 8.662 to 8.9). In both sessions v3 − v1 ≈ +0.03 ms, well under the ~0.3 ms noise: shared-memory reads were not the bottleneck in v1 | Colab output |
 | v4 | `versions/v4_doublebuf.cu` | Aino | | | | | | double buffering | |
-| v5 | `versions/v5_combined.cu` | Wam | | | | | | v2 + v3 + v4 combined | |
+| v1 | `versions/v1_base.cu` | Wam | RTX 3050 Laptop, Dec 11 | 74.505 | 8.350 | 8.93x | 5/5 | same session as v2/v3/v5 below (runs 8.316 to 8.549 ms) | [log](logs/v1_base-WAM-LAPTOP-20261211-232827.txt) |
+| v2 | `versions/v2_bk16.cu` | Wam (P4 code) | RTX 3050 Laptop, Dec 11 | 73.492 | 7.862 | 9.34x | 5/5 | BK16 on Ampere: −0.49 ms vs v1 (128 regs, 0 spills; runs 7.558 to 7.946 ms) | [log](logs/v2_bk16-WAM-LAPTOP-20261211-233038.txt) |
+| v3 | `versions/v3_warptile.cu` | Wam (P2 code) | RTX 3050 Laptop, Dec 11 | 73.672 | 8.238 | 8.96x | 5/5 | warp tiling on Ampere: −0.11 ms vs v1 (124 regs; runs 8.056 to 8.499 ms). On Colab T4 it gave no gain | [log](logs/v3_warptile-WAM-LAPTOP-20261211-233100.txt) |
+| v5 | `versions/v5_warptile_bk16.cu` | Wam | RTX 3050 Laptop, Dec 11 | 73.586 | **7.730** | **9.51x** | 5/5 | **Partial combine: P2 warp tiling (v3) + P4 BK16 (v2) only. P3 double buffering NOT included yet (waiting for v4).** −0.62 ms (−7.4%) vs v1 in the same session. 127 regs, 16640 B smem, 0 spills (runs 7.593 to 7.943 ms) | [log](logs/v5_warptile_bk16-WAM-LAPTOP-20261211-233213.txt) |
+| v6 | `versions/v6_combined.cu` | Wam | | | | | | final combine: v5 + P3 double buffering (v4), after v4 is merged | |
 
 ## Time per kernel (P5, from nsys)
 
