@@ -1,0 +1,17 @@
+$ nvcc -O3 -arch=native -lineinfo -I /content/carch2026f -o "/content/work/bin_prof" "/content/work/main.cu"
+
+Generating SQLite file /content/work/timeline.sqlite from /content/work/timeline.nsys-rep
+Processing [/content/work/timeline.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]...
+
+** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+Time (%)  Total Time (ns)  Instances    Avg (ns)       Med (ns)     Min (ns)     Max (ns)     StdDev (ns)  Name
+--------  ---------------  ---------  -------------  ------------  -----------  -----------  ------------  ----
+    88.0      943,937,943         13   72,610,611.0  64,633,997.0   63,786,110  143,355,640  22,543,689.1  naive_gemm(const float *, const float *, float *)
+     8.8       94,060,847         13    7,235,449.8   7,827,231.0    5,957,273    7,944,764     831,530.2  matmul_gate_kernel(const float *, const float *, const float *, float *)
+     1.1       11,640,401         13      895,415.5     820,399.0      791,120    1,804,603     273,464.7  naive_rowmax(const float *, float *)
+     0.7        7,183,853         13      552,604.1     540,277.0      538,805      702,546      45,059.6  naive_rownorm(const float *, const float *, float *)
+     0.7        7,144,301         13      549,561.6     535,253.0      534,741      721,969      51,802.9  naive_gate(const float *, const float *, float *)
+     0.5        5,660,525         13      435,425.0     421,303.0      406,936      616,340      54,639.7  naive_colsum(const float *, float *)
+     0.3        3,438,841         13      264,526.2     264,539.0      260,699      267,162       2,105.9  rownorm_partial_kernel(const float *, float *)
+     0.0           89,823         13        6,909.5       7,008.0        6,368        7,328         326.8  finish_columns_kernel(const float *, float *)
