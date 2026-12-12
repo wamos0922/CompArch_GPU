@@ -29,3 +29,4 @@ The course requires citing everything we used: blogs, papers, code and AI tools.
 | Claude (Anthropic) | haikal (P2) | v3 warp tiling: wrote the warp-tile indexing in `versions/v3_warptile.cu` from v1 following Boehm Kernel 10, and checked it with a CPU emulation (every output written once, matches reference); explained the shared-memory traffic reduction |
 | Claude (Anthropic) | wamos (P1) | v5 partial combine: merged v2 BK16 tile loading into v3 warp tiling in `versions/v5_warptile_bk16.cu`; result interpretation (Turing vs Ampere), PR reviews, presentation notes (Dec 10–11, 2026) |
 Doubao (ByteDance) | aino (P2) | v4 shared memory double buffering implementation, code explanation, workflow guidance for GitHub upload and documentation |
+| Kiro | aino (P2) | CUDA kernel debugging, index logic inspection, validation of tiling code |
