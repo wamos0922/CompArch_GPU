@@ -68,12 +68,8 @@ matmul_gate_kernel(const float* __restrict__ X, const float* __restrict__ W,
     #pragma unroll
     for (int j = 0; j < TN; ++j) acc[i][j] = 0.0f;
 
-    // ---- double buffering ------------------------------------------------
-    // Buffer parity: even k-tiles live in buffer 0, odd k-tiles in buffer 1.
-    // Loop body: prefetch tile k0+BK into the INACTIVE buffer, then compute
-    // on the ACTIVE buffer (already filled and synced), then one __syncthreads
-    // so the prefetch writes become visible for the next iteration.
-    float4 a_next = reinterpret_cast<const float4*>(Xp)[0];       // preload k=0
+    // first tile into buffer 0
+    float4 a_next = reinterpret_cast<const float4*>(Xp)[0];
     float4 b_next = reinterpret_cast<const float4*>(Wp)[0];
     As0[a_k4 + 0][a_row] = a_next.x;
     As0[a_k4 + 1][a_row] = a_next.y;
@@ -82,25 +78,27 @@ matmul_gate_kernel(const float* __restrict__ X, const float* __restrict__ W,
     reinterpret_cast<float4*>(&Bs0[b_k][b_c4])[0] = b_next;
     __syncthreads();
 
+    bool use_buf0 = true;
     for (int k0 = 0; k0 < D; k0 += BK) {
-        // active buffer holds tile k0 and is fully populated
-        float (*As)[AS_LD] = (k0 & BK) ? As1 : As0;
-        float (*Bs)[BN]    = (k0 & BK) ? Bs1 : Bs0;
-        // inactive buffer receives tile k0+BK
-        float (*Asn)[AS_LD] = (k0 & BK) ? As0 : As1;
-        float (*Bsn)[BN]    = (k0 & BK) ? Bs0 : Bs1;
+        // pick active buffer
+        auto& As = use_buf0 ? As0 : As1;
+        auto& Bs = use_buf0 ? Bs0 : Bs1;
 
-        if (k0 + BK < D) {                                        // prefetch next tile
+        // prefetch next tile to the other buffer if not at end
+        if (k0 + BK < D) {
             float4 a_pref = reinterpret_cast<const float4*>(Xp + k0 + BK)[0];
-            float4 b_pref = reinterpret_cast<const float4*>(Wp + (size_t)(k0 + BK) * D)[0];
-            Asn[a_k4 + 0][a_row] = a_pref.x;
-            Asn[a_k4 + 1][a_row] = a_pref.y;
-            Asn[a_k4 + 2][a_row] = a_pref.z;
-            Asn[a_k4 + 3][a_row] = a_pref.w;
-            reinterpret_cast<float4*>(&Bsn[b_k][b_c4])[0] = b_pref;
+            float4 b_pref = reinterpret_cast<const float4*>(Wp + (size_t)(k0 + BK)*D)[0];
+            auto& As_dst = use_buf0 ? As1 : As0;
+            auto& Bs_dst = use_buf0 ? Bs1 : Bs0;
+            As_dst[a_k4 + 0][a_row] = a_pref.x;
+            As_dst[a_k4 + 1][a_row] = a_pref.y;
+            As_dst[a_k4 + 2][a_row] = a_pref.z;
+            As_dst[a_k4 + 3][a_row] = a_pref.w;
+            reinterpret_cast<float4*>(&Bs_dst[b_k][b_c4])[0] = b_pref;
         }
+        __syncthreads();
 
-        // compute tile k0 from the active buffer (same math as v1_base)
+        // 👉 这里和原版 v1_base 保持一模一样的读取方式，修复编译报错
         #pragma unroll
         for (int k = 0; k < BK; ++k) {
             const float4 a0 = reinterpret_cast<const float4*>(&As[k][ty * 4])[0];
@@ -115,7 +113,8 @@ matmul_gate_kernel(const float* __restrict__ X, const float* __restrict__ W,
             #pragma unroll
             for (int j = 0; j < TN; ++j) acc[i][j] = fmaf(ar[i], br[j], acc[i][j]);
         }
-        __syncthreads();   // prefetch stores done -> other buffer is ready
+        __syncthreads();
+        use_buf0 = !use_buf0;
     }
 
     // Epilogue: gate z = y * sigmoid(y + b)
