@@ -18,6 +18,7 @@ The course requires citing everything we used: blogs, papers, code and AI tools.
 | Mark Harris, "Optimizing Parallel Reduction in CUDA" | v1 | Warp-level reductions (row max, column sums) |
 | NVIDIA CUDA C++ Programming Guide | all | Shared memory, warp shuffle, cp.async |
 | Team v1 implementation by wamos: [`versions/v1_base.cu`](../versions/v1_base.cu), main commit `96836a0`; P4 task in [`docs/ROLES.md`](ROLES.md) | dy_seo (P4) | Direct base for `v2_bk16.cu`; retained compute/gate/reduction pipeline and changed BK plus tile loading |
+| Team [v1](../versions/v1_base.cu) and [v5](../versions/v5_warptile_bk16.cu) at `162a22b`, plus the course harness in [judge.cuh](../course/judge.cuh) | dy_seo (P4) | Original controls, thread and warp mappings, K2/K3 reduction code and end-to-end validation for the Dec 13 sweep |
 
 ## AI tools
 
@@ -28,3 +29,4 @@ The course requires citing everything we used: blogs, papers, code and AI tools.
 | OpenAI Codex | dy_seo | Phase 1 code; Phase 2 P4 BK16 load mapping, implementation, local validation, alternating benchmark automation, and results documentation (Dec 10, 2026) |
 | Claude (Anthropic) | haikal (P2) | v3 warp tiling: wrote the warp-tile indexing in `versions/v3_warptile.cu` from v1 following Boehm Kernel 10, and checked it with a CPU emulation (every output written once, matches reference); explained the shared-memory traffic reduction |
 | Claude (Anthropic) | wamos (P1) | v5 partial combine: merged v2 BK16 tile loading into v3 warp tiling in `versions/v5_warptile_bk16.cu`; result interpretation (Turing vs Ampere), PR reviews, presentation notes (Dec 10–11, 2026) |
+| OpenAI Codex | dy_seo (P4) | Dec 13 sweep script, CUDA variants, index coverage checks, local GPU runs, log analysis and results table |

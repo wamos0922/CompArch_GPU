@@ -47,6 +47,125 @@ Speedup = baseline time / your time, from the same run on the same GPU.
 | 128×128 | 8 | 256 | (256,2) | 119 | 8.132 | 10.98x | GTX 1660 SUPER, 15 runs, 8320 B K1 shared memory, no spills; v1_base |
 | 128×128 | 16 | 256 | (256,2) | 128 | 8.023 | 10.94x | GTX 1660 SUPER, 15 runs, 16640 B K1 shared memory, no spills; v2_bk16 |
 
+### P4 tuning on GTX 1660 SUPER · Dec 13, 2026 · dy_seo
+
+**Original v1 vs original v5.** In the five-run confirmation, v5 took **7.890 ms** versus **8.045 ms** for v1, a **1.93%** reduction in median end-to-end time. Both passed 5/5. The fastest experimental variant in this round (`__expf`) was 0.003 ms behind v5. The ranges overlap.
+
+**Selection for the team.** Keep the original v5 settings on this GPU (128×128, BK16, warp 32×64, `__launch_bounds__(256,2)`). In a second five-run comparison using the original loader, v5 had the lowest median of the eight v5 configurations at 7.919 ms. Original v1 took 7.997 ms. The runner-up took 7.947 ms with (256,1), a gap of just 0.028 ms. These small differences and overlapping ranges favor retaining the current implementation. Repeat the check on the RTX 3050 Laptop before generalizing to the official GPU.
+
+| Implementation | Block | BK | Warp | Launch bounds | Confirmation median (ms) | PASS |
+|---|---|---:|---|---|---:|---:|
+| [Original v1](../versions/v1_base.cu) | 128×128 | 8 | — | (256,2) | 8.045 | 5/5 |
+| [Original v5](../versions/v5_warptile_bk16.cu) | 128×128 | 16 | 32×64 | (256,2) | 7.890 | 5/5 |
+| [Best v1 layout from screening](../versions/p4/v1_128x128_k8_b1.cu) | 128×128 | 8 | — | (256,1) | 7.970 | 5/5 |
+| [Best v5 layout from screening](../versions/p4/v5_128x128_k8_b1_w32x64.cu) | 128×128 | 8 | 32×64 | (256,1) | 7.950 | 5/5 |
+| Same v5 candidate + `__expf` | 128×128 | 8 | 32×64 | (256,1) | 7.893 | 5/5 |
+| Same v5 candidate + K2/K3 fusion | 128×128 | 8 | 32×64 | (256,1) | 8.213 | 5/5 |
+| Same v5 candidate + both | 128×128 | 8 | 32×64 | (256,1) | 7.902 | 5/5 |
+
+**Why these settings**
+
+- The 128×128 block won the screen in both layouts. The fastest rectangular block took 9.190 ms. With 256 threads, the rectangles produce 32 outputs per thread instead of 64 and reduce reuse of one input across the block. Their lower register use did not offset the observed time cost.
+- The [shared P4 kernel](../versions/p4/sweep.cuh) generalizes the input loader. A 64×8 input tile has just 128 float4 vectors, so half the threads load it and all threads synchronize. A 128×16 tile requires two vectors per thread. The v1 layout uses a 16×16 thread grid. The v5 layout assigns a compact output tile to each of eight warps.
+- The generalized loader changed compiler behavior. At the original v5 settings it used 128 registers/thread and spilled 112 bytes in each direction, versus 126 registers and zero spills in the original. Its 9.474 ms screen result therefore cannot isolate the effect of BK16. The direct check below varies only BK, WM, WN and the minimum blocks in the original v5 source.
+- The fusion experiment clears the output inside each timed call and performs one FP32 atomic add per output column per K2 block. Removing the final kernel still cost 0.263 ms versus the same candidate with separate reductions. Atomic addition order may vary. The fast exponential uses `__expf` only in the gate.
+
+**Measurement.** GTX 1660 SUPER (sm_75), CUDA 12.9, driver 621.47, Windows. A local experiment runner compiled the variants with `nvcc -O3 -arch=native -lineinfo -Xptxas -v -Xcompiler /wd4819`, then ran one process at a time in shuffled order (seed 1213). Each process used the course harness with two warmups and ten timed calls, followed by a fresh correctness check. Tables use the median of the reported process times. Speedup uses the median of same-process naive/time ratios. K1 registers, spill stores and shared memory come from ptxas. All **194** process checks passed with maximum relative error **9.89e-06** (limit 1e-3).
+
+**Reproduce from the repository root.** Run each configuration with the team runner. On Windows, for example,
+
+```bat
+scripts\run.bat versions\v1_base.cu 5
+scripts\run.bat versions\v5_warptile_bk16.cu 5
+scripts\run.bat versions\p4\v5_128x128_k8_b1_w32x64.cu 5
+```
+
+On Linux or Colab, use `bash scripts/run.sh versions/p4/v5_128x128_k8_b1_w32x64.cu 5`. Each [P4 configuration](../versions/p4/) includes `sweep.cuh` from the same directory. Use three runs for screening and five fresh runs for confirmation. To match the original order, build each file once and run the executables sequentially in the order of the `RUN` entries in the logs below.
+
+For each `direct_` row, copy [original v5](../versions/v5_warptile_bk16.cu) into a separate file. Keep the 128×128 block and set `BK` from `k`, the second argument of `__launch_bounds__(K1_THREADS, b)` from `b`, and `WM` and `WN` from `w`. For example, `direct_128x128_k8_b1_w64x32` uses BK 8, minimum blocks 1 and a 64×32 warp tile. Run each copy five times alongside the two original controls.
+
+<details>
+<summary>36 P4 configurations and two original controls · 3 runs each</summary>
+
+[Screen and confirmation log](logs/p4-sweep-GTX1660SUPER-20261213.txt)
+
+| Configuration | Reg/thread | Spill stores (B) | Shared (B) | Naive (ms) | Time (ms) | Range (ms) | vs naive | Max rel. error | PASS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| original_v1 | 119 | 0 | 8320 | 89.762 | 8.090 | 8.042–9.946 | 10.73× | 9.84e-06 | 3/3 |
+| original_v5 | 126 | 0 | 16640 | 87.332 | 7.882 | 7.710–8.957 | 11.01× | 9.84e-06 | 3/3 |
+| v1_128x128_k16_b1 | 138 | 0 | 16640 | 86.856 | 8.231 | 8.209–8.390 | 10.48× | 9.89e-06 | 3/3 |
+| v1_128x128_k16_b2 | 128 | 0 | 16640 | 86.189 | 8.103 | 8.012–8.241 | 10.63× | 9.84e-06 | 3/3 |
+| v1_128x128_k8_b1 | 121 | 0 | 8320 | 86.737 | 7.974 | 7.912–8.077 | 10.90× | 9.84e-06 | 3/3 |
+| v1_128x128_k8_b2 | 121 | 0 | 8320 | 87.959 | 8.026 | 7.854–8.757 | 10.75× | 9.89e-06 | 3/3 |
+| v1_128x64_k16_b1 | 93 | 0 | 12544 | 88.881 | 9.838 | 9.438–10.155 | 9.03× | 9.72e-06 | 3/3 |
+| v1_128x64_k16_b2 | 93 | 0 | 12544 | 87.343 | 9.873 | 9.572–10.877 | 8.85× | 9.78e-06 | 3/3 |
+| v1_128x64_k8_b1 | 83 | 0 | 6272 | 88.057 | 10.188 | 10.069–10.200 | 8.69× | 9.84e-06 | 3/3 |
+| v1_128x64_k8_b2 | 80 | 0 | 6272 | 89.434 | 9.941 | 9.897–9.950 | 9.03× | 9.89e-06 | 3/3 |
+| v1_64x128_k16_b1 | 93 | 0 | 12544 | 89.229 | 10.386 | 10.379–10.434 | 8.60× | 9.84e-06 | 3/3 |
+| v1_64x128_k16_b2 | 93 | 0 | 12544 | 89.264 | 10.475 | 10.386–12.246 | 8.31× | 9.84e-06 | 3/3 |
+| v1_64x128_k8_b1 | 82 | 0 | 6272 | 87.026 | 10.991 | 10.850–11.519 | 7.94× | 9.72e-06 | 3/3 |
+| v1_64x128_k8_b2 | 84 | 0 | 6272 | 87.509 | 11.207 | 10.893–11.504 | 7.81× | 9.84e-06 | 3/3 |
+| v5_128x128_k16_b1_w32x64 | 138 | 0 | 16640 | 89.359 | 8.384 | 8.202–8.838 | 10.29× | 9.84e-06 | 3/3 |
+| v5_128x128_k16_b1_w64x32 | 137 | 0 | 16640 | 87.429 | 8.262 | 8.253–9.707 | 10.58× | 9.84e-06 | 3/3 |
+| v5_128x128_k16_b2_w32x64 | 128 | 112 | 16640 | 88.643 | 9.474 | 9.362–9.890 | 9.23× | 9.89e-06 | 3/3 |
+| v5_128x128_k16_b2_w64x32 | 128 | 0 | 16640 | 86.105 | 8.142 | 8.112–8.470 | 10.56× | 9.84e-06 | 3/3 |
+| v5_128x128_k8_b1_w32x64 | 119 | 0 | 8320 | 86.492 | 7.849 | 7.831–7.979 | 11.04× | 9.84e-06 | 3/3 |
+| v5_128x128_k8_b1_w64x32 | 114 | 0 | 8320 | 87.802 | 8.086 | 8.059–8.524 | 10.70× | 9.89e-06 | 3/3 |
+| v5_128x128_k8_b2_w32x64 | 119 | 0 | 8320 | 87.019 | 7.989 | 7.828–8.532 | 10.86× | 9.78e-06 | 3/3 |
+| v5_128x128_k8_b2_w64x32 | 114 | 0 | 8320 | 87.833 | 7.932 | 7.928–8.058 | 11.08× | 9.89e-06 | 3/3 |
+| v5_128x64_k16_b1_w16x64 | 98 | 0 | 12544 | 93.369 | 11.216 | 10.734–11.394 | 8.19× | 9.89e-06 | 3/3 |
+| v5_128x64_k16_b1_w32x32 | 95 | 0 | 12544 | 89.077 | 9.740 | 9.535–9.799 | 9.15× | 9.84e-06 | 3/3 |
+| v5_128x64_k16_b2_w16x64 | 98 | 0 | 12544 | 89.529 | 11.059 | 10.665–11.092 | 8.30× | 9.84e-06 | 3/3 |
+| v5_128x64_k16_b2_w32x32 | 95 | 0 | 12544 | 87.413 | 9.691 | 9.662–10.016 | 8.93× | 9.89e-06 | 3/3 |
+| v5_128x64_k8_b1_w16x64 | 82 | 0 | 6272 | 89.338 | 11.351 | 11.345–12.064 | 7.62× | 9.84e-06 | 3/3 |
+| v5_128x64_k8_b1_w32x32 | 81 | 0 | 6272 | 89.011 | 10.077 | 10.014–10.699 | 8.57× | 9.84e-06 | 3/3 |
+| v5_128x64_k8_b2_w16x64 | 84 | 0 | 6272 | 86.348 | 11.293 | 11.215–11.551 | 7.65× | 9.84e-06 | 3/3 |
+| v5_128x64_k8_b2_w32x32 | 82 | 0 | 6272 | 89.293 | 10.589 | 10.096–10.647 | 8.44× | 9.89e-06 | 3/3 |
+| v5_64x128_k16_b1_w16x64 | 93 | 0 | 12544 | 90.085 | 10.932 | 10.398–10.950 | 8.28× | 9.84e-06 | 3/3 |
+| v5_64x128_k16_b1_w32x32 | 91 | 0 | 12544 | 89.364 | 9.352 | 9.203–9.471 | 9.56× | 9.84e-06 | 3/3 |
+| v5_64x128_k16_b2_w16x64 | 93 | 0 | 12544 | 86.342 | 10.384 | 10.305–10.450 | 8.30× | 9.89e-06 | 3/3 |
+| v5_64x128_k16_b2_w32x32 | 91 | 0 | 12544 | 87.554 | 9.190 | 9.044–9.571 | 9.53× | 9.84e-06 | 3/3 |
+| v5_64x128_k8_b1_w16x64 | 81 | 0 | 6272 | 87.195 | 10.918 | 10.817–13.939 | 8.04× | 9.89e-06 | 3/3 |
+| v5_64x128_k8_b1_w32x32 | 81 | 0 | 6272 | 87.007 | 10.331 | 9.660–10.400 | 8.61× | 9.84e-06 | 3/3 |
+| v5_64x128_k8_b2_w16x64 | 82 | 0 | 6272 | 86.694 | 10.881 | 10.877–11.250 | 7.92× | 9.84e-06 | 3/3 |
+| v5_64x128_k8_b2_w32x32 | 86 | 0 | 6272 | 87.590 | 9.762 | 9.607–10.027 | 9.12× | 9.89e-06 | 3/3 |
+
+</details>
+
+<details>
+<summary>Confirmation and optional optimizations · 5 fresh runs each</summary>
+
+| Configuration | Reg/thread | Spill stores (B) | Shared (B) | Naive (ms) | Time (ms) | Range (ms) | vs naive | Max rel. error | PASS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| original_v1 | 119 | 0 | 8320 | 86.380 | 8.045 | 7.607–8.110 | 10.90× | 9.84e-06 | 5/5 |
+| original_v5 | 126 | 0 | 16640 | 88.681 | 7.890 | 7.768–9.065 | 11.24× | 9.89e-06 | 5/5 |
+| v1_128x128_k8_b1 | 121 | 0 | 8320 | 87.250 | 7.970 | 7.904–8.288 | 10.88× | 9.84e-06 | 5/5 |
+| v5_128x128_k8_b1_w32x64 | 119 | 0 | 8320 | 86.472 | 7.950 | 7.939–7.972 | 10.89× | 9.84e-06 | 5/5 |
+| v5_128x128_k8_b1_w32x64_both | 119 | 0 | 8320 | 86.468 | 7.902 | 7.823–7.954 | 11.03× | 9.67e-06 | 5/5 |
+| v5_128x128_k8_b1_w32x64_exp | 119 | 0 | 8320 | 86.419 | 7.893 | 7.820–8.820 | 11.05× | 9.84e-06 | 5/5 |
+| v5_128x128_k8_b1_w32x64_fuse | 119 | 0 | 8320 | 89.459 | 8.213 | 7.907–8.609 | 10.72× | 9.67e-06 | 5/5 |
+
+</details>
+
+<details>
+<summary>Direct check using the original v5 loader · 5 fresh runs each</summary>
+
+[Direct check log](logs/p4-direct-20261213-181820-471899.txt)
+
+| Configuration | Reg/thread | Spill stores (B) | Shared (B) | Naive (ms) | Time (ms) | Range (ms) | vs naive | Max rel. error | PASS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| direct_128x128_k16_b1_w32x64 | 128 | 0 | 16640 | 86.904 | 7.947 | 7.869–8.407 | 10.84× | 9.84e-06 | 5/5 |
+| direct_128x128_k16_b1_w64x32 | 124 | 0 | 16640 | 89.280 | 8.385 | 7.883–9.648 | 10.71× | 9.89e-06 | 5/5 |
+| direct_128x128_k16_b2_w64x32 | 124 | 0 | 16640 | 89.410 | 8.293 | 7.877–8.355 | 10.74× | 9.78e-06 | 5/5 |
+| direct_128x128_k8_b1_w32x64 | 118 | 0 | 8320 | 89.315 | 7.966 | 7.937–8.382 | 11.25× | 9.89e-06 | 5/5 |
+| direct_128x128_k8_b1_w64x32 | 118 | 0 | 8320 | 89.891 | 8.498 | 7.905–8.730 | 10.72× | 9.89e-06 | 5/5 |
+| direct_128x128_k8_b2_w32x64 | 118 | 0 | 8320 | 89.291 | 8.017 | 7.936–8.435 | 10.79× | 9.84e-06 | 5/5 |
+| direct_128x128_k8_b2_w64x32 | 118 | 0 | 8320 | 87.067 | 7.952 | 7.908–8.288 | 10.92× | 9.89e-06 | 5/5 |
+| original_v1 | 119 | 0 | 8320 | 87.430 | 7.997 | 7.919–8.575 | 10.87× | 9.89e-06 | 5/5 |
+| original_v5 | 126 | 0 | 16640 | 87.461 | 7.919 | 7.711–9.361 | 11.18× | 9.89e-06 | 5/5 |
+
+</details>
+
 ### P4 BK16 local comparison — Dec 10, 2026
 
 **Change:** `v2_bk16.cu` starts from wamos's `v1_base.cu` at main commit `96836a0`.
