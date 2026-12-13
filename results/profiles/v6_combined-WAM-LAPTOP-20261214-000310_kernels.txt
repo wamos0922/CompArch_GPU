@@ -1,0 +1,18 @@
+Generating SQLite file results\profiles\v6_combined-WAM-LAPTOP-20261214-000310.sqlite from results\profiles\v6_combined-WAM-LAPTOP-20261214-000310.nsys-rep
+Processing [results\profiles\v6_combined-WAM-LAPTOP-20261214-000310.sqlite] with [C:\Program Files\NVIDIA Corporation\Nsight Systems 2026.5.2\target-windows-x64\reports\cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
++----------+-----------------+-----------+------------+------------+----------+----------+-------------+--------------------------------------------------------------------------+
+| Time (%) | Total Time (ns) | Instances |  Avg (ns)  |  Med (ns)  | Min (ns) | Max (ns) | StdDev (ns) |                                   Name                                   |
++----------+-----------------+-----------+------------+------------+----------+----------+-------------+--------------------------------------------------------------------------+
+|     87.6 |       921437054 |        13 | 70879773.4 | 65944958.0 | 65072460 | 97306107 |  11358463.6 | naive_gemm(const float *, const float *, float *)                        |
+|      7.9 |        82908169 |        13 |  6377551.5 |  6272773.0 |  5950591 |  7015893 |    370010.8 | matmul_gate_kernel(const float *, const float *, const float *, float *) |
+|      1.6 |        17149837 |        13 |  1319218.2 |  1315228.0 |  1296187 |  1344701 |     14960.5 | naive_rowmax(const float *, float *)                                     |
+|      0.9 |         9902324 |        13 |   761717.2 |   728880.0 |   728367 |  1058871 |     91976.6 | naive_gate(const float *, const float *, float *)                        |
+|      0.9 |         9733008 |        13 |   748692.9 |   731632.0 |   730608 |   811026 |     30731.7 | naive_rownorm(const float *, const float *, float *)                     |
+|      0.5 |         5280080 |        13 |   406160.0 |   391048.0 |   389993 |   484970 |     34966.7 | naive_colsum(const float *, float *)                                     |
+|      0.5 |         5106574 |        13 |   392813.4 |   360104.0 |   359624 |   785873 |    118099.9 | rownorm_partial_kernel(const float *, float *)                           |
+|      0.0 |           90626 |        13 |     6971.2 |     6944.0 |     6752 |     7200 |       143.2 | finish_columns_kernel(const float *, float *)                            |
++----------+-----------------+-----------+------------+------------+----------+----------+-------------+--------------------------------------------------------------------------+
+

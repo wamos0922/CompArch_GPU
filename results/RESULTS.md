@@ -25,7 +25,13 @@ Speedup = baseline time / your time, from the same run on the same GPU.
 | v2 | `versions/v2_bk16.cu` | Wam (P4 code) | Colab T4, Dec 10 | 68.682 / 68.662 | 8.153 / 8.197 | 8.42x / 8.38x | 5/5 each | two runs in the same session (an earlier session: 8.224 ms, 8.35x). BK16 beats v1 on T4 too | Colab output |
 | v3 | `versions/v3_warptile.cu` | Wam (P2 code) | Colab T4, Dec 10 | 69.489 / 69.486 | 8.307 / 8.430 | 8.37x / 8.24x | 5/5 each | two runs (earlier session: 8.448 ms, 8.18x). Warp tiling: no clear gain on Turing (T4) | Colab output |
 | v5 | `versions/v5_warptile_bk16.cu` | Wam | Colab T4, Dec 10 | 69.489 / 70.398 | 8.207 / 8.340 | 8.47x / 8.44x | 5/5 each | partial combine P2 + P4 (no P3 yet). Two runs (earlier session: 8.213 ms, 8.41x). Same as v2 within noise on T4 | Colab output |
-| v6 | `versions/v6_combined.cu` | Wam | | | | | | final combine: v5 + P3 double buffering (v4), after v4 is merged | |
+| v1 | `versions/v1_base.cu` | Wam | RTX 3050 Laptop, Dec 14 (Performance mode) | 68.923 / 68.894 | 7.463 / 7.474 | 9.22x / 9.22x | 5/5 each | **Dec 14 final comparison**: v1→v6 run twice in alternating order (round 1 / round 2), NitroSense Performance mode, plugged in, apps closed | [r1](logs/v1_base-WAM-LAPTOP-20261214-000049.txt), [r2](logs/v1_base-WAM-LAPTOP-20261214-000158.txt) |
+| v2 | `versions/v2_bk16.cu` | Wam (P4 code) | RTX 3050 Laptop, Dec 14 (Performance mode) | 68.921 / 68.819 | 7.097 / 7.081 | 9.71x / 9.68x | 5/5 each | BK16: −0.38 ms (−5%) vs v1 | [r1](logs/v2_bk16-WAM-LAPTOP-20261214-000100.txt), [r2](logs/v2_bk16-WAM-LAPTOP-20261214-000210.txt) |
+| v3 | `versions/v3_warptile.cu` | Wam (P2 code) | RTX 3050 Laptop, Dec 14 (Performance mode) | 68.921 / 68.743 | 7.499 / 7.530 | 9.17x / 9.18x | 5/5 each | warp tiling alone: same as v1 (+0.05 ms, noise) | [r1](logs/v3_warptile-WAM-LAPTOP-20261214-000112.txt), [r2](logs/v3_warptile-WAM-LAPTOP-20261214-000221.txt) |
+| v4 | `versions/v4_doublebuf.cu` (from `p3/zhaoanni-doublebuffer`) | Wam (P3 code) | RTX 3050 Laptop, Dec 14 (Performance mode) | 68.918 / 68.931 | 8.328 / 8.321 | 8.28x / 8.28x | 5/5 each | double buffering as in v4: **+0.86 ms (11% slower) than v1**. The next tile is loaded into the spare shared buffer before the math, so the math waits for the global loads (v1 overlapped them via register prefetch). 123 regs, 16640 B smem | [r1](logs/v4_doublebuf-WAM-LAPTOP-20261214-000123.txt), [r2](logs/v4_doublebuf-WAM-LAPTOP-20261214-000233.txt) |
+| v5 | `versions/v5_warptile_bk16.cu` | Wam | RTX 3050 Laptop, Dec 14 (Performance mode) | 68.787 / 68.944 | 7.108 / 7.059 | 9.69x / 9.72x | 5/5 each | P2 + P4: same as v2 within noise | [r1](logs/v5_warptile_bk16-WAM-LAPTOP-20261214-000135.txt), [r2](logs/v5_warptile_bk16-WAM-LAPTOP-20261214-000244.txt) |
+| **v6** | `versions/v6_combined.cu` | Wam | RTX 3050 Laptop, Dec 14 (Performance mode) | 68.884 / 68.832 | **7.102 / 7.078** | **9.69x / 9.73x** | 5/5 each | **Final combine: P2 warp tiling + P4 BK16 + P3 double buffering** (rewritten: next tile loaded into registers during the math, stored into the other shared buffer afterwards, ONE `__syncthreads` per tile instead of two). −0.38 ms (−5%) vs v1; tied with v2/v5 but the tightest range (6.99–7.19 ms). 127 regs, 33280 B smem, 0 spills. Colab T4 Dec 12: 8.248 / 8.128 ms, 8.52x / 8.50x | [r1](logs/v6_combined-WAM-LAPTOP-20261214-000146.txt), [r2](logs/v6_combined-WAM-LAPTOP-20261214-000256.txt) |
+| v4 / v6 | Colab T4, Dec 12 (same sessions) | Wam | Colab T4, Dec 12 | — | v4 8.531 / 8.525; v6 8.248 / 8.128 | v4 8.05x / 7.96x; v6 8.52x / 8.50x | 5/5 each | same two sessions: v1 8.12x / 8.17x, v2 8.69x / 8.49x, v3 8.38x / 8.31x, v5 8.36x / 8.53x. v4 is the slowest on T4 too | Colab output |
 
 ## Time per kernel (P5, from nsys)
 
@@ -38,6 +44,13 @@ Speedup = baseline time / your time, from the same run on the same GPU.
 |---|---|---|---|---|---|
 | v1 | RTX 3050 Laptop |7.802 ms |0.400 ms|0.007 ms | 8.210 ms |
 | v1 | T4 |7.235450 ms |0.264526 ms |0.006910 ms | 7.506886 ms |
+
+| Version | GPU | matmul_gate_kernel | rownorm_partial_kernel | finish_columns_kernel | Total |
+|---|---|---|---|---|---|
+| v4 | RTX 3050 Laptop, Dec 14 (Performance mode) | 7.726 ms | 0.360 ms | 0.007 ms | 8.093 ms |
+| v6 | RTX 3050 Laptop, Dec 14 (Performance mode) | 6.273 ms | 0.360 ms | 0.007 ms | 6.640 ms |
+
+Median of 13 kernel launches (nsys), Wam. Profiles: [v4](profiles/v4_doublebuf-WAM-LAPTOP-20261214-000319_kernels.txt), [v6](profiles/v6_combined-WAM-LAPTOP-20261214-000310_kernels.txt). Not directly comparable with the Dec 10–11 laptop profiles (taken before switching to Performance mode); the end-to-end table above is the fair comparison.
 
 ## Tuning sweep (P4)
 
