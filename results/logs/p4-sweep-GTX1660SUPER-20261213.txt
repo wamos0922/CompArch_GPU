@@ -1,0 +1,1131 @@
+P4 sweep | 2026-12-13T18:14:17 | seed=1213
+GPU, driver, temperature, SM clock, utilization: NVIDIA GeForce GTX 1660 SUPER, 621.47, 55.00, 435 MHz, 2 %
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Tue_May_27_02:24:01_Pacific_Daylight_Time_2025
+Cuda compilation tools, release 12.9, V12.9.86
+Build cuda_12.9.r12.9/compiler.36037853_0
+nvcc -O3 -arch=native -lineinfo -Xptxas -v -Xcompiler /wd4819 -I course | harness_main | full pipeline
+BUILD original_v1
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 119 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD original_v5
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 126 registers, used 1 barriers, 16640 bytes smem, 384 bytes cmem[0]
+BUILD v1_128x128_k8_b1
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 121 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k8_b1_w32x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 119 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k8_b1_w64x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 114 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD v1_128x128_k8_b2
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 121 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k8_b2_w32x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 119 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k8_b2_w64x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 114 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD v1_128x128_k16_b1
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 138 registers, used 1 barriers, 16640 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k16_b1_w32x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 138 registers, used 1 barriers, 16640 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k16_b1_w64x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 137 registers, used 1 barriers, 16640 bytes smem, 384 bytes cmem[0]
+BUILD v1_128x128_k16_b2
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 16640 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k16_b2_w32x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    80 bytes stack frame, 112 bytes spill stores, 112 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 80 bytes cumulative stack size, 16640 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k16_b2_w64x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 16640 bytes smem, 384 bytes cmem[0]
+BUILD v1_128x64_k8_b1
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 83 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x64_k8_b1_w16x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x64_k8_b1_w32x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 81 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v1_128x64_k8_b2
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 80 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x64_k8_b2_w16x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 84 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x64_k8_b2_w32x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v1_128x64_k16_b1
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 93 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x64_k16_b1_w16x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 98 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x64_k16_b1_w32x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 95 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v1_128x64_k16_b2
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 93 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x64_k16_b2_w16x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 98 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x64_k16_b2_w32x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 95 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v1_64x128_k8_b1
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v5_64x128_k8_b1_w16x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 81 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v5_64x128_k8_b1_w32x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 81 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v1_64x128_k8_b2
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 84 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v5_64x128_k8_b2_w16x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v5_64x128_k8_b2_w32x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 86 registers, used 1 barriers, 6272 bytes smem, 384 bytes cmem[0]
+BUILD v1_64x128_k16_b1
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 93 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v5_64x128_k16_b1_w16x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 93 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v5_64x128_k16_b1_w32x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v1_64x128_k16_b2
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 93 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v5_64x128_k16_b2_w16x64
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 93 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+BUILD v5_64x128_k16_b2_w32x32
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, used 1 barriers, 12544 bytes smem, 384 bytes cmem[0]
+
+ROUND screen 1 NVIDIA GeForce GTX 1660 SUPER, 621.47, 55.00, 375 MHz, 2 %
+RUN screen 1 v1_64x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.026 ms
+yours   :    10.991 ms  (7.92x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x64_k8_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.402 ms
+yours   :    11.551 ms  (7.57x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v5_128x64_k8_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.474 ms
+yours   :    10.096 ms  (8.66x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 original_v5 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.332 ms
+yours   :     7.710 ms  (11.33x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v1_128x64_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.343 ms
+yours   :     9.873 ms  (8.85x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 1 v5_64x128_k16_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.554 ms
+yours   :     9.190 ms  (9.53x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v5_128x64_k16_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.960 ms
+yours   :    11.092 ms  (7.93x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 1 v1_64x128_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.509 ms
+yours   :    11.207 ms  (7.81x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 1 v5_64x128_k8_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.999 ms
+yours   :    10.817 ms  (8.04x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v1_128x128_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.360 ms
+yours   :     8.241 ms  (10.60x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v5_128x128_k8_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.477 ms
+yours   :     7.849 ms  (11.15x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x128_k8_b2_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.019 ms
+yours   :     7.828 ms  (11.12x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_64x128_k8_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.404 ms
+yours   :    11.250 ms  (7.77x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x64_k16_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.077 ms
+yours   :     9.740 ms  (9.15x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_64x128_k16_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:   105.965 ms
+yours   :    10.950 ms  (9.68x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v1_128x64_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.544 ms
+yours   :    10.069 ms  (8.69x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v1_128x64_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.881 ms
+yours   :     9.838 ms  (9.03x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x128_k16_b2_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.084 ms
+yours   :     8.470 ms  (10.40x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 original_v1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:   106.673 ms
+yours   :     9.946 ms  (10.72x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v1_128x128_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.959 ms
+yours   :     8.757 ms  (10.04x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x128_k16_b1_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.429 ms
+yours   :     8.262 ms  (10.58x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 1 v5_128x128_k8_b2_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.833 ms
+yours   :     7.928 ms  (11.08x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 1 v5_64x128_k16_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.814 ms
+yours   :    10.305 ms  (8.52x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 1 v1_64x128_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:   101.748 ms
+yours   :    12.246 ms  (8.31x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 1 v1_128x128_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.856 ms
+yours   :     8.390 ms  (10.35x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v5_64x128_k8_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.572 ms
+yours   :    10.400 ms  (8.61x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v1_128x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.361 ms
+yours   :     7.974 ms  (11.21x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x64_k8_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.879 ms
+yours   :    12.064 ms  (7.45x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v1_128x64_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.434 ms
+yours   :     9.897 ms  (9.04x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x128_k8_b1_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.924 ms
+yours   :     8.524 ms  (10.67x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x64_k8_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.527 ms
+yours   :    10.699 ms  (8.37x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v5_128x128_k16_b2_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.223 ms
+yours   :     9.890 ms  (9.02x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 1 v5_128x64_k16_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.509 ms
+yours   :    10.016 ms  (8.74x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 1 v5_128x64_k16_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    93.369 ms
+yours   :    11.394 ms  (8.19x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_128x128_k16_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.243 ms
+yours   :     8.384 ms  (10.29x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 1 v5_64x128_k16_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.364 ms
+yours   :     9.352 ms  (9.56x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 1 v5_64x128_k8_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.036 ms
+yours   :     9.762 ms  (9.22x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 1 v1_64x128_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.229 ms
+yours   :    10.379 ms  (8.60x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+ROUND screen 2 NVIDIA GeForce GTX 1660 SUPER, 621.47, 65.60, 1935 MHz, 81 %
+RUN screen 2 v1_64x128_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.963 ms
+yours   :    10.893 ms  (8.08x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v5_64x128_k16_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.142 ms
+yours   :     9.203 ms  (9.47x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v5_64x128_k8_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.590 ms
+yours   :     9.607 ms  (9.12x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 2 v5_128x64_k16_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.413 ms
+yours   :     9.691 ms  (9.02x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 2 v5_128x128_k8_b2_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.958 ms
+yours   :     8.532 ms  (10.31x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 2 v5_128x128_k16_b2_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.452 ms
+yours   :     9.474 ms  (9.23x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v5_64x128_k8_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.195 ms
+yours   :    13.939 ms  (6.26x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 2 v5_128x64_k16_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:   100.322 ms
+yours   :     9.799 ms  (10.24x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 2 v1_128x128_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.319 ms
+yours   :     8.026 ms  (10.76x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v5_128x64_k16_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    93.891 ms
+yours   :    10.734 ms  (8.75x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 2 v5_128x128_k8_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.071 ms
+yours   :     7.979 ms  (10.79x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v5_128x128_k8_b1_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.240 ms
+yours   :     8.059 ms  (10.70x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 2 v5_64x128_k16_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.087 ms
+yours   :    10.398 ms  (8.28x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v5_128x64_k8_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.372 ms
+yours   :    10.589 ms  (8.44x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v5_64x128_k16_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.135 ms
+yours   :     9.571 ms  (9.42x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 original_v1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.236 ms
+yours   :     8.042 ms  (10.72x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v5_128x128_k8_b2_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.185 ms
+yours   :     8.058 ms  (10.70x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v5_128x128_k16_b2_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    85.952 ms
+yours   :     8.142 ms  (10.56x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 2 v5_128x64_k8_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.496 ms
+yours   :    11.351 ms  (7.62x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 2 v1_128x64_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.534 ms
+yours   :     9.572 ms  (9.35x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 original_v5 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.127 ms
+yours   :     7.882 ms  (10.93x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v1_128x64_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.380 ms
+yours   :    10.188 ms  (8.77x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v1_64x128_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.199 ms
+yours   :    10.386 ms  (8.30x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v5_128x128_k16_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.359 ms
+yours   :     8.202 ms  (10.89x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 2 v5_64x128_k16_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.342 ms
+yours   :    10.450 ms  (8.26x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v1_128x64_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.609 ms
+yours   :     9.438 ms  (9.49x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v1_64x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.100 ms
+yours   :    10.850 ms  (7.94x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v1_128x64_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.746 ms
+yours   :     9.941 ms  (9.03x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v5_128x64_k8_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.141 ms
+yours   :    11.215 ms  (7.68x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v5_128x64_k16_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.529 ms
+yours   :    10.665 ms  (8.39x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v5_64x128_k8_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.508 ms
+yours   :     9.660 ms  (8.95x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v1_64x128_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.790 ms
+yours   :    10.434 ms  (8.70x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 2 v5_128x128_k16_b1_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.742 ms
+yours   :     8.253 ms  (10.87x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v1_128x128_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.886 ms
+yours   :     8.231 ms  (11.04x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v1_128x128_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.189 ms
+yours   :     8.012 ms  (10.76x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v1_128x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.250 ms
+yours   :     7.912 ms  (10.90x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 2 v5_64x128_k8_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.130 ms
+yours   :    10.877 ms  (7.92x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 2 v5_128x64_k8_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.368 ms
+yours   :    10.077 ms  (8.57x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+ROUND screen 3 NVIDIA GeForce GTX 1660 SUPER, 621.47, 67.10, 1920 MHz, 100 %
+RUN screen 3 v1_128x128_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.008 ms
+yours   :     7.854 ms  (11.33x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 3 v5_128x64_k16_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.310 ms
+yours   :     9.662 ms  (8.93x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v1_64x128_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.264 ms
+yours   :    10.475 ms  (8.52x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 original_v5 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    98.620 ms
+yours   :     8.957 ms  (11.01x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 3 v5_64x128_k8_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    96.884 ms
+yours   :    10.918 ms  (8.87x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v1_64x128_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.453 ms
+yours   :    11.504 ms  (7.52x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 v5_128x128_k8_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.492 ms
+yours   :     7.831 ms  (11.05x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_64x128_k8_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.165 ms
+yours   :    10.027 ms  (8.59x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 v1_64x128_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.556 ms
+yours   :    10.386 ms  (8.53x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_64x128_k16_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.167 ms
+yours   :    10.384 ms  (8.30x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 3 v5_128x128_k16_b2_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.643 ms
+yours   :     9.362 ms  (9.47x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 3 v5_128x64_k16_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.150 ms
+yours   :     9.535 ms  (9.03x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_128x64_k8_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.011 ms
+yours   :    10.014 ms  (8.89x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_128x128_k16_b2_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.105 ms
+yours   :     8.112 ms  (10.61x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 v5_128x64_k8_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.338 ms
+yours   :    11.345 ms  (7.87x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 v1_128x128_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.158 ms
+yours   :     8.103 ms  (10.63x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_128x64_k8_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.293 ms
+yours   :    10.647 ms  (8.39x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 3 v5_64x128_k16_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    91.255 ms
+yours   :     9.471 ms  (9.64x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v1_128x64_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.057 ms
+yours   :    10.200 ms  (8.63x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_128x64_k16_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.335 ms
+yours   :    11.216 ms  (7.70x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 3 v1_128x128_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.059 ms
+yours   :     8.209 ms  (10.48x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 3 v1_64x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    91.429 ms
+yours   :    11.519 ms  (7.94x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 v5_128x64_k16_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    91.804 ms
+yours   :    11.059 ms  (8.30x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_128x64_k8_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.348 ms
+yours   :    11.293 ms  (7.65x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 v5_64x128_k16_b2_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.424 ms
+yours   :     9.044 ms  (9.56x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v1_128x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.737 ms
+yours   :     8.077 ms  (10.74x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 3 v5_128x128_k16_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.718 ms
+yours   :     8.838 ms  (10.15x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 3 v5_128x128_k8_b2_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.756 ms
+yours   :     7.989 ms  (10.86x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 3 v5_64x128_k8_b1_w32x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.007 ms
+yours   :    10.331 ms  (8.42x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v1_128x64_k16_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.601 ms
+yours   :    10.155 ms  (8.63x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 v1_128x64_k8_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.764 ms
+yours   :     9.950 ms  (8.72x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 3 v5_64x128_k8_b2_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.694 ms
+yours   :    10.881 ms  (7.97x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_128x128_k8_b1_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.802 ms
+yours   :     8.086 ms  (10.86x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN screen 3 v1_128x64_k16_b2 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.945 ms
+yours   :    10.877 ms  (7.99x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 v5_128x128_k8_b2_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.854 ms
+yours   :     7.932 ms  (11.45x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN screen 3 v5_128x128_k16_b1_w64x32 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.753 ms
+yours   :     9.707 ms  (8.94x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN screen 3 original_v1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.762 ms
+yours   :     8.090 ms  (11.10x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN screen 3 v5_64x128_k16_b1_w16x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.085 ms
+yours   :    10.932 ms  (8.24x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+### Screen
+
+| Configuration | Block | BK | Warp | Min blocks | PASS | Baseline ms | Median ms | Range ms | vs naive | Max error |
+|---|---|---:|---|---:|---:|---:|---:|---|---:|---:|
+| original_v1 | 128x128 | 8 | - | 2 | 3/3 | 89.762 | 8.090 | 8.042-9.946 | 10.73x | 9.84e-06 |
+| original_v5 | 128x128 | 16 | 32x64 | 2 | 3/3 | 87.332 | 7.882 | 7.710-8.957 | 11.01x | 9.84e-06 |
+| v1_128x128_k8_b1 | 128x128 | 8 | - | 1 | 3/3 | 86.737 | 7.974 | 7.912-8.077 | 10.90x | 9.84e-06 |
+| v5_128x128_k8_b1_w32x64 | 128x128 | 8 | 32x64 | 1 | 3/3 | 86.492 | 7.849 | 7.831-7.979 | 11.04x | 9.84e-06 |
+| v5_128x128_k8_b1_w64x32 | 128x128 | 8 | 64x32 | 1 | 3/3 | 87.802 | 8.086 | 8.059-8.524 | 10.70x | 9.89e-06 |
+| v1_128x128_k8_b2 | 128x128 | 8 | - | 2 | 3/3 | 87.959 | 8.026 | 7.854-8.757 | 10.75x | 9.89e-06 |
+| v5_128x128_k8_b2_w32x64 | 128x128 | 8 | 32x64 | 2 | 3/3 | 87.019 | 7.989 | 7.828-8.532 | 10.86x | 9.78e-06 |
+| v5_128x128_k8_b2_w64x32 | 128x128 | 8 | 64x32 | 2 | 3/3 | 87.833 | 7.932 | 7.928-8.058 | 11.08x | 9.89e-06 |
+| v1_128x128_k16_b1 | 128x128 | 16 | - | 1 | 3/3 | 86.856 | 8.231 | 8.209-8.390 | 10.48x | 9.89e-06 |
+| v5_128x128_k16_b1_w32x64 | 128x128 | 16 | 32x64 | 1 | 3/3 | 89.359 | 8.384 | 8.202-8.838 | 10.29x | 9.84e-06 |
+| v5_128x128_k16_b1_w64x32 | 128x128 | 16 | 64x32 | 1 | 3/3 | 87.429 | 8.262 | 8.253-9.707 | 10.58x | 9.84e-06 |
+| v1_128x128_k16_b2 | 128x128 | 16 | - | 2 | 3/3 | 86.189 | 8.103 | 8.012-8.241 | 10.63x | 9.84e-06 |
+| v5_128x128_k16_b2_w32x64 | 128x128 | 16 | 32x64 | 2 | 3/3 | 88.643 | 9.474 | 9.362-9.890 | 9.23x | 9.89e-06 |
+| v5_128x128_k16_b2_w64x32 | 128x128 | 16 | 64x32 | 2 | 3/3 | 86.105 | 8.142 | 8.112-8.470 | 10.56x | 9.84e-06 |
+| v1_128x64_k8_b1 | 128x64 | 8 | - | 1 | 3/3 | 88.057 | 10.188 | 10.069-10.200 | 8.69x | 9.84e-06 |
+| v5_128x64_k8_b1_w16x64 | 128x64 | 8 | 16x64 | 1 | 3/3 | 89.338 | 11.351 | 11.345-12.064 | 7.62x | 9.84e-06 |
+| v5_128x64_k8_b1_w32x32 | 128x64 | 8 | 32x32 | 1 | 3/3 | 89.011 | 10.077 | 10.014-10.699 | 8.57x | 9.84e-06 |
+| v1_128x64_k8_b2 | 128x64 | 8 | - | 2 | 3/3 | 89.434 | 9.941 | 9.897-9.950 | 9.03x | 9.89e-06 |
+| v5_128x64_k8_b2_w16x64 | 128x64 | 8 | 16x64 | 2 | 3/3 | 86.348 | 11.293 | 11.215-11.551 | 7.65x | 9.84e-06 |
+| v5_128x64_k8_b2_w32x32 | 128x64 | 8 | 32x32 | 2 | 3/3 | 89.293 | 10.589 | 10.096-10.647 | 8.44x | 9.89e-06 |
+| v1_128x64_k16_b1 | 128x64 | 16 | - | 1 | 3/3 | 88.881 | 9.838 | 9.438-10.155 | 9.03x | 9.72e-06 |
+| v5_128x64_k16_b1_w16x64 | 128x64 | 16 | 16x64 | 1 | 3/3 | 93.369 | 11.216 | 10.734-11.394 | 8.19x | 9.89e-06 |
+| v5_128x64_k16_b1_w32x32 | 128x64 | 16 | 32x32 | 1 | 3/3 | 89.077 | 9.740 | 9.535-9.799 | 9.15x | 9.84e-06 |
+| v1_128x64_k16_b2 | 128x64 | 16 | - | 2 | 3/3 | 87.343 | 9.873 | 9.572-10.877 | 8.85x | 9.78e-06 |
+| v5_128x64_k16_b2_w16x64 | 128x64 | 16 | 16x64 | 2 | 3/3 | 89.529 | 11.059 | 10.665-11.092 | 8.30x | 9.84e-06 |
+| v5_128x64_k16_b2_w32x32 | 128x64 | 16 | 32x32 | 2 | 3/3 | 87.413 | 9.691 | 9.662-10.016 | 8.93x | 9.89e-06 |
+| v1_64x128_k8_b1 | 64x128 | 8 | - | 1 | 3/3 | 87.026 | 10.991 | 10.850-11.519 | 7.94x | 9.72e-06 |
+| v5_64x128_k8_b1_w16x64 | 64x128 | 8 | 16x64 | 1 | 3/3 | 87.195 | 10.918 | 10.817-13.939 | 8.04x | 9.89e-06 |
+| v5_64x128_k8_b1_w32x32 | 64x128 | 8 | 32x32 | 1 | 3/3 | 87.007 | 10.331 | 9.660-10.400 | 8.61x | 9.84e-06 |
+| v1_64x128_k8_b2 | 64x128 | 8 | - | 2 | 3/3 | 87.509 | 11.207 | 10.893-11.504 | 7.81x | 9.84e-06 |
+| v5_64x128_k8_b2_w16x64 | 64x128 | 8 | 16x64 | 2 | 3/3 | 86.694 | 10.881 | 10.877-11.250 | 7.92x | 9.84e-06 |
+| v5_64x128_k8_b2_w32x32 | 64x128 | 8 | 32x32 | 2 | 3/3 | 87.590 | 9.762 | 9.607-10.027 | 9.12x | 9.89e-06 |
+| v1_64x128_k16_b1 | 64x128 | 16 | - | 1 | 3/3 | 89.229 | 10.386 | 10.379-10.434 | 8.60x | 9.84e-06 |
+| v5_64x128_k16_b1_w16x64 | 64x128 | 16 | 16x64 | 1 | 3/3 | 90.085 | 10.932 | 10.398-10.950 | 8.28x | 9.84e-06 |
+| v5_64x128_k16_b1_w32x32 | 64x128 | 16 | 32x32 | 1 | 3/3 | 89.364 | 9.352 | 9.203-9.471 | 9.56x | 9.84e-06 |
+| v1_64x128_k16_b2 | 64x128 | 16 | - | 2 | 3/3 | 89.264 | 10.475 | 10.386-12.246 | 8.31x | 9.84e-06 |
+| v5_64x128_k16_b2_w16x64 | 64x128 | 16 | 16x64 | 2 | 3/3 | 86.342 | 10.384 | 10.305-10.450 | 8.30x | 9.89e-06 |
+| v5_64x128_k16_b2_w32x32 | 64x128 | 16 | 32x32 | 2 | 3/3 | 87.554 | 9.190 | 9.044-9.571 | 9.53x | 9.84e-06 |
+
+BUILD v5_128x128_k8_b1_w32x64_exp
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 119 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k8_b1_w32x64_fuse
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 119 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+BUILD v5_128x128_k8_b1_w32x64_both
+Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 119 registers, used 1 barriers, 8320 bytes smem, 384 bytes cmem[0]
+ROUND confirm 1 NVIDIA GeForce GTX 1660 SUPER, 621.47, 59.00, 1530 MHz, 28 %
+RUN confirm 1 v1_128x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.571 ms
+yours   :     8.288 ms  (10.81x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 1 v5_128x128_k8_b1_w32x64_exp exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.110 ms
+yours   :     7.893 ms  (10.91x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 1 v5_128x128_k8_b1_w32x64_both exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.466 ms
+yours   :     7.827 ms  (11.43x)
+check   : PASS  (max rel err 9.67e-06, tolerance 1e-03)
+RUN confirm 1 original_v1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.380 ms
+yours   :     7.923 ms  (10.90x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN confirm 1 original_v5 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    97.162 ms
+yours   :     7.824 ms  (12.42x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 1 v5_128x128_k8_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.472 ms
+yours   :     7.942 ms  (10.89x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 1 v5_128x128_k8_b1_w32x64_fuse exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.413 ms
+yours   :     8.609 ms  (10.50x)
+check   : PASS  (max rel err 9.61e-06, tolerance 1e-03)
+ROUND confirm 2 NVIDIA GeForce GTX 1660 SUPER, 621.47, 66.00, 1920 MHz, 100 %
+RUN confirm 2 v5_128x128_k8_b1_w32x64_exp exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.419 ms
+yours   :     7.820 ms  (11.05x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN confirm 2 v5_128x128_k8_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.467 ms
+yours   :     7.939 ms  (10.89x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 2 v5_128x128_k8_b1_w32x64_both exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.259 ms
+yours   :     7.823 ms  (11.03x)
+check   : PASS  (max rel err 9.50e-06, tolerance 1e-03)
+RUN confirm 2 original_v5 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.263 ms
+yours   :     8.939 ms  (9.65x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 2 v5_128x128_k8_b1_w32x64_fuse exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.459 ms
+yours   :     8.344 ms  (10.72x)
+check   : PASS  (max rel err 9.55e-06, tolerance 1e-03)
+RUN confirm 2 original_v1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.192 ms
+yours   :     8.052 ms  (10.70x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 2 v1_128x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.840 ms
+yours   :     8.132 ms  (11.05x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+ROUND confirm 3 NVIDIA GeForce GTX 1660 SUPER, 621.47, 66.30, 1920 MHz, 94 %
+RUN confirm 3 original_v5 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.219 ms
+yours   :     9.065 ms  (9.51x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN confirm 3 v5_128x128_k8_b1_w32x64_both exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.468 ms
+yours   :     7.954 ms  (10.87x)
+check   : PASS  (max rel err 9.44e-06, tolerance 1e-03)
+RUN confirm 3 v5_128x128_k8_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.084 ms
+yours   :     7.950 ms  (10.83x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+RUN confirm 3 v1_128x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.040 ms
+yours   :     7.911 ms  (10.88x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 3 original_v1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.436 ms
+yours   :     8.045 ms  (10.74x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 3 v5_128x128_k8_b1_w32x64_exp exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.930 ms
+yours   :     7.943 ms  (11.45x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 3 v5_128x128_k8_b1_w32x64_fuse exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.543 ms
+yours   :     8.213 ms  (10.54x)
+check   : PASS  (max rel err 9.61e-06, tolerance 1e-03)
+ROUND confirm 4 NVIDIA GeForce GTX 1660 SUPER, 621.47, 66.60, 1920 MHz, 84 %
+RUN confirm 4 v5_128x128_k8_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.293 ms
+yours   :     7.972 ms  (11.20x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 4 v5_128x128_k8_b1_w32x64_exp exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.203 ms
+yours   :     7.868 ms  (10.96x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 4 original_v5 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    88.681 ms
+yours   :     7.890 ms  (11.24x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 4 v1_128x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.173 ms
+yours   :     7.970 ms  (10.81x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+RUN confirm 4 original_v1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.260 ms
+yours   :     8.110 ms  (11.01x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 4 v5_128x128_k8_b1_w32x64_both exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.376 ms
+yours   :     7.944 ms  (10.87x)
+check   : PASS  (max rel err 9.44e-06, tolerance 1e-03)
+RUN confirm 4 v5_128x128_k8_b1_w32x64_fuse exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.630 ms
+yours   :     7.913 ms  (11.33x)
+check   : PASS  (max rel err 9.55e-06, tolerance 1e-03)
+ROUND confirm 5 NVIDIA GeForce GTX 1660 SUPER, 621.47, 67.10, 1920 MHz, 83 %
+RUN confirm 5 original_v1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.072 ms
+yours   :     7.607 ms  (11.31x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 5 v5_128x128_k8_b1_w32x64 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    89.359 ms
+yours   :     7.957 ms  (11.23x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 5 v5_128x128_k8_b1_w32x64_fuse exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    86.923 ms
+yours   :     7.907 ms  (10.99x)
+check   : PASS  (max rel err 9.67e-06, tolerance 1e-03)
+RUN confirm 5 original_v5 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    90.210 ms
+yours   :     7.768 ms  (11.61x)
+check   : PASS  (max rel err 9.89e-06, tolerance 1e-03)
+RUN confirm 5 v5_128x128_k8_b1_w32x64_both exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.161 ms
+yours   :     7.902 ms  (11.03x)
+check   : PASS  (max rel err 9.67e-06, tolerance 1e-03)
+RUN confirm 5 v5_128x128_k8_b1_w32x64_exp exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:   100.358 ms
+yours   :     8.820 ms  (11.38x)
+check   : PASS  (max rel err 9.72e-06, tolerance 1e-03)
+RUN confirm 5 v1_128x128_k8_b1 exit=0
+GPU     : NVIDIA GeForce GTX 1660 SUPER (sm_75, 22 SMs, 6.0 GB)
+CUDA    : driver 13.5, runtime 12.9
+baseline:    87.250 ms
+yours   :     7.904 ms  (11.04x)
+check   : PASS  (max rel err 9.84e-06, tolerance 1e-03)
+### Confirmation
+
+| Configuration | Block | BK | Warp | Min blocks | PASS | Baseline ms | Median ms | Range ms | vs naive | Max error |
+|---|---|---:|---|---:|---:|---:|---:|---|---:|---:|
+| original_v1 | 128x128 | 8 | - | 2 | 5/5 | 86.380 | 8.045 | 7.607-8.110 | 10.90x | 9.84e-06 |
+| original_v5 | 128x128 | 16 | 32x64 | 2 | 5/5 | 88.681 | 7.890 | 7.768-9.065 | 11.24x | 9.89e-06 |
+| v1_128x128_k8_b1 | 128x128 | 8 | - | 1 | 5/5 | 87.250 | 7.970 | 7.904-8.288 | 10.88x | 9.84e-06 |
+| v5_128x128_k8_b1_w32x64 | 128x128 | 8 | 32x64 | 1 | 5/5 | 86.472 | 7.950 | 7.939-7.972 | 10.89x | 9.84e-06 |
+| v5_128x128_k8_b1_w32x64_exp | 128x128 | 8 | 32x64 | 1 | 5/5 | 86.419 | 7.893 | 7.820-8.820 | 11.05x | 9.84e-06 |
+| v5_128x128_k8_b1_w32x64_fuse | 128x128 | 8 | 32x64 | 1 | 5/5 | 89.459 | 8.213 | 7.907-8.609 | 10.72x | 9.67e-06 |
+| v5_128x128_k8_b1_w32x64_both | 128x128 | 8 | 32x64 | 1 | 5/5 | 86.468 | 7.902 | 7.823-7.954 | 11.03x | 9.67e-06 |
+
+Lowest confirmation median: original_v5

@@ -1,0 +1,6 @@
+// P4 v5 layout.
+constexpr int BM = 128, BN = 128, BK = 8;
+constexpr int WM = 32, WN = 64, MIN_BLOCKS = 1;
+constexpr bool FAST_EXP = true;
+constexpr bool FUSE_SUM = true;
+#include "sweep.cuh"
