@@ -55,7 +55,25 @@ All kernel times are averages per launch. On Colab T4, GPU clock
 variation contributed to a spread in `matmul_gate_kernel` timings
 (7.235 ms average, 7.827 ms median, 5.957 ms minimum).
 
+![v1 Kernel Time Breakdown by GPU](figures/Kernel_Time_Breakdown.webp)
 
+*Figure 1. v1 Kernel Time Breakdown by GPU.*
+
+![Naive vs. v1 Kernel Time by Stage](figures/Kernel_Time_Comparison.webp)
+
+*Figure 2. Naive vs. v1 Kernel Time by Stage.*
+
+![Per-Kernel Execution Time Across Versions on the RTX 3050 Laptop GPU](figures/RTX_3050_Laptop_Kernel_Time_Heatmap.webp)
+
+*Figure 3. Per-Kernel Execution Time Across Versions on the RTX 3050 Laptop GPU.*
+
+![Benchmark Speedup by Version on the RTX 3050 Laptop GPU](figures/RTX_3050_Laptop_Speedup_by_Version.webp)
+
+*Figure 4. Benchmark Speedup by Version on the RTX 3050 Laptop GPU.*
+
+![Benchmark Speedup Across GPUs](figures/Speedup_Across_GPUs.webp)
+
+*Figure 5. Benchmark Speedup Across GPUs.*
 **Figure 1. v1 Kernel Time Breakdown by GPU**  
 The chart shows how the total profiled kernel time for v1 is distributed across its three kernels. GEMM and gating (K1) account for 94.8% of kernel time on the RTX 3050 Laptop GPU and 96.7% on the Colab T4. K1 is therefore the main target for further optimization.
 
