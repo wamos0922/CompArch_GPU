@@ -1,0 +1,39 @@
+$ /usr/local/bin/nsys profile --trace=cuda --sample=none --cpuctxsw=none -o /content/colab-t4-nsys-20261214T062001Z/v3-run03 /content/comparch-t4-iu_rng6e/v3
+GPU     : Tesla T4 (sm_75, 40 SMs, 14.6 GB)
+CUDA    : driver 13.0, runtime 13.0
+baseline:    68.726 ms
+yours   :     8.231 ms  (8.35x)
+check   : PASS  (max rel err 9.78e-06, tolerance 1e-03)
+Collecting data...
+Generating '/tmp/nsys-report-52eb.qdstrm'
+
+[1/1] [0%                          ] v3-run03.nsys-rep
+[1/1] [0%                          ] v3-run03.nsys-rep
+[1/1] [===============65%          ] v3-run03.nsys-rep
+[1/1] [=================72%        ] v3-run03.nsys-rep
+[1/1] [==================78%       ] v3-run03.nsys-rep
+[1/1] [===================79%      ] v3-run03.nsys-rep
+[1/1] [===================80%      ] v3-run03.nsys-rep
+[1/1] [===================81%      ] v3-run03.nsys-rep
+[1/1] [===================82%      ] v3-run03.nsys-rep
+[1/1] [========================100%] v3-run03.nsys-rep
+[1/1] [========================100%] v3-run03.nsys-rep
+Generated:
+	/content/colab-t4-nsys-20261214T062001Z/v3-run03.nsys-rep
+
+Exit: 0
+$ /usr/local/bin/nsys stats --report cuda_gpu_kern_sum --format csv --output - /content/colab-t4-nsys-20261214T062001Z/v3-run03.nsys-rep
+Generating SQLite file /content/colab-t4-nsys-20261214T062001Z/v3-run03.sqlite from /content/colab-t4-nsys-20261214T062001Z/v3-run03.nsys-rep
+Processing [/content/colab-t4-nsys-20261214T062001Z/v3-run03.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+87.8,961865059,13,73989619.9,66345720.0,65606922,110006444,15785482.1,"naive_gemm(const float *, const float *, float *)"
+8.9,97284408,13,7483416.0,7826086.0,6103695,8117919,758251.0,"matmul_gate_kernel(const float *, const float *, const float *, float *)"
+1.1,12035840,13,925833.8,842796.0,820684,1383743,203161.3,"naive_rowmax(const float *, float *)"
+0.7,7184886,13,552683.5,540755.0,539156,619057,29208.5,"naive_rownorm(const float *, const float *, float *)"
+0.7,7144249,13,549557.6,534708.0,534515,631729,36193.3,"naive_gate(const float *, const float *, float *)"
+0.5,5969520,13,459193.8,430229.0,419478,615729,69513.0,"naive_colsum(const float *, float *)"
+0.3,3414960,13,262689.2,263258.0,259578,265050,1792.6,"rownorm_partial_kernel(const float *, float *)"
+0.0,91356,13,7027.4,7136.0,6176,7392,351.1,"finish_columns_kernel(const float *, float *)"
+
+
+Exit: 0
