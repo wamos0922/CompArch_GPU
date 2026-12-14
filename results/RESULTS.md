@@ -74,6 +74,11 @@ variation contributed to a spread in `matmul_gate_kernel` timings
 ![Benchmark Speedup Across GPUs](figures/Speedup_Across_GPUs.webp)
 
 *Figure 5. Benchmark Speedup Across GPUs.*
+
+![v6 Tuning Comparison on the RTX 3050 Laptop GPU](figures/RTX_3050_Laptop_v6_Tuning_Comparison.png)
+
+*Figure 6. v6 Tuning Comparison on the RTX 3050 Laptop GPU.*
+
 **Figure 1. v1 Kernel Time Breakdown by GPU**  
 The chart shows how the total profiled kernel time for v1 is distributed across its three kernels. GEMM and gating (K1) account for 94.8% of kernel time on the RTX 3050 Laptop GPU and 96.7% on the Colab T4. K1 is therefore the main target for further optimization.
 
@@ -88,6 +93,11 @@ Each bar shows the average speedup relative to Naive across two benchmark rounds
 
 **Figure 5. Benchmark Speedup Across GPUs**  
 Each point shows the average of two benchmark speedups relative to the Naive implementation on the same GPU. Both GPUs record their lowest speedup at v4. On the Colab T4, v2 shows the highest measured speedup at 8.59×. The final version, v6, reaches 9.71× on the RTX 3050 Laptop GPU and 8.51× on the Colab T4.
+
+**Figure 6. v6 Tuning Comparison on the RTX 3050 Laptop GPU**
+
+This figure compares the median K1 execution time and the average end-to-end runtime of `v6`, `v6_tuned`, and `v6_tuned_nofuse`. In the Nsight Systems profile, `v6_tuned` has a lower median K1 time than `v6` (6.183 ms vs. 6.269 ms). However, its end-to-end runtime is higher in the benchmark (7.24 ms vs. 7.08 ms). The comparison shows why we evaluate individual kernel timings alongside overall runtime.
+
 ## Tuning sweep (P4)
 
 | Tile (BM×BN) | BK | Threads | launch_bounds | Registers | Time (ms) | Speedup | Notes |
