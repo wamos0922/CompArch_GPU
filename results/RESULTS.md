@@ -32,6 +32,9 @@ Speedup = baseline time / your time, from the same run on the same GPU.
 | v5 | `versions/v5_warptile_bk16.cu` | Wam | RTX 3050 Laptop, Dec 14 (Performance mode) | 68.787 / 68.944 | 7.108 / 7.059 | 9.69x / 9.72x | 5/5 each | P2 + P4: same as v2 within noise | [r1](logs/v5_warptile_bk16-WAM-LAPTOP-20261214-000135.txt), [r2](logs/v5_warptile_bk16-WAM-LAPTOP-20261214-000244.txt) |
 | **v6** | `versions/v6_combined.cu` | Wam | RTX 3050 Laptop, Dec 14 (Performance mode) | 68.884 / 68.832 | **7.102 / 7.078** | **9.69x / 9.73x** | 5/5 each | **Final combine: P2 warp tiling + P4 BK16 + P3 double buffering** (rewritten: next tile loaded into registers during the math, stored into the other shared buffer afterwards, ONE `__syncthreads` per tile instead of two). −0.38 ms (−5%) vs v1; tied with v2/v5 but the tightest range (6.99–7.19 ms). 127 regs, 33280 B smem, 0 spills. Colab T4 Dec 12: 8.248 / 8.128 ms, 8.52x / 8.50x | [r1](logs/v6_combined-WAM-LAPTOP-20261214-000146.txt), [r2](logs/v6_combined-WAM-LAPTOP-20261214-000256.txt) |
 | v4 / v6 | Colab T4, Dec 12 (same sessions) | Wam | Colab T4, Dec 12 | — | v4 8.531 / 8.525; v6 8.248 / 8.128 | v4 8.05x / 7.96x; v6 8.52x / 8.50x | 5/5 each | same two sessions: v1 8.12x / 8.17x, v2 8.69x / 8.49x, v3 8.38x / 8.31x, v5 8.36x / 8.53x. v4 is the slowest on T4 too | Colab output |
+| v5 | `versions/v5_warptile_bk16.cu` | dy_seo (P4) | GTX 1660 SUPER, Dec 14 | 86.817 | 7.842 | 11.06x | 12/12 | Original v5, balanced confirmation | [log](logs/p4-v6-GTX1660SUPER-20261214.txt) |
+| v6 | `versions/v6_combined.cu` | dy_seo (P4) | GTX 1660 SUPER, Dec 14 | 86.897 | 8.153 | 10.58x | 12/12 | Original v6, balanced confirmation | [log](logs/p4-v6-GTX1660SUPER-20261214.txt) |
+| v6 P4 | `versions/p4/v6_tuned.cu` | dy_seo (P4) | GTX 1660 SUPER, Dec 14 | 88.161 | 7.701 | 11.22x | 12/12 | 128×128, BK8, 32×64, b1 + fusion, balanced confirmation | [log](logs/p4-v6-GTX1660SUPER-20261214.txt) |
 
 ## Time per kernel (P5, from nsys)
 
@@ -59,6 +62,93 @@ Median of 13 kernel launches (nsys), Wam. Profiles: [v4](profiles/v4_doublebuf-W
 | 128×128 | 8 | 256 | (256,2) | 126 | 8.342 | 9.04x | v1 |
 | 128×128 | 8 | 256 | (256,2) | 119 | 8.132 | 10.98x | GTX 1660 SUPER, 15 runs, 8320 B K1 shared memory, no spills; v1_base |
 | 128×128 | 16 | 256 | (256,2) | 128 | 8.023 | 10.94x | GTX 1660 SUPER, 15 runs, 16640 B K1 shared memory, no spills; v2_bk16 |
+
+### P4 · v5 vs v6 on GTX 1660 SUPER · Dec 14, 2026 · dy_seo
+
+**Final comparison.** The fastest v6 candidate in the confirmation used **128×128, BK8, 32×64, b1 + fusion** and took **7.701 ms**. This was 5.55% less time than v6 and 1.80% less time than v5 in the same 12 rounds. It beat original v6 in 10/12 rounds and original v5 in 10/12. Fusion reduced the median by 0.033 ms vs the same BK8 candidate with separate reductions, but won only 6/12 head-to-head rounds. The v5 and tuned v6 ranges overlap. Treat this as a local result and validate the settings on the target GPU before changing the team default.
+
+| Configuration | Naive ms | Median ms | Range ms | vs naive | Regs | Shared B | PASS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 128×128, BK8, 32×64, b1 + fusion | 88.161 | 7.701 | 7.598–8.390 | 11.22× | 124 | 16,640 | 12/12 |
+| 128×128, BK8, 32×64, b1 | 89.138 | 7.734 | 7.574–8.061 | 11.34× | 124 | 16,640 | 12/12 |
+| Original v5 | 86.817 | 7.842 | 7.741–8.417 | 11.06× | 126 | 16,640 | 12/12 |
+| 128×128, BK16, 32×64, b2 + no padding | 87.440 | 7.846 | 7.778–8.749 | 11.06× | 127 | 32,768 | 12/12 |
+| 128×128, BK8, 64×32, b2 | 86.154 | 7.936 | 7.761–8.036 | 10.93× | 124 | 16,640 | 12/12 |
+| Original v6 | 86.897 | 8.153 | 8.102–8.622 | 10.58× | 128 | 33,280 | 12/12 |
+
+**What changed.** Original v6 uses two shared buffers to overlap loads with computation. With BK16 and four padding floats, K1 uses 33,280 bytes per block. Two blocks exceed the 65,536 bytes available per SM by 1,024 bytes. Reducing BK to 8 doubles the number of K steps but cuts the shared memory per block in half. The selected settings use 16,640 bytes and allow up to two blocks per SM instead of one. Other changes can affect timing too. These are CUDA occupancy limits. I did not profile actual occupancy. All tested K1 builds had zero spill stores and loads.
+
+**Method.** I built the original [v5](../versions/v5_warptile_bk16.cu) and [v6](../versions/v6_combined.cu) at `ecf8834` and the [P4 variant](../versions/p4/v6_tuned.cu) with CUDA 12.9 on Windows (sm_75, driver 621.47). Each process used the unchanged course judge with two warmups, ten timed calls and a fresh correctness check. I took the median of the reported end-to-end times and the median of the per-process naive/time ratios. Configuration labels give block tile, BK, warp tile and the second argument of `__launch_bounds__(256,b)`. Resource columns refer to K1 per thread (registers) and per block (shared bytes).
+
+I screened 24 configurations, then tested three gate/reduction options and two unpadded layouts. I retained the two fastest grid entries and the fastest variant from each follow-up. In the 12 fresh confirmation rounds each of the six binaries ran twice in every position. I ran one benchmark process at a time. I kept all measurements, including outliers. The three checks of the rebuilt default passed separately (median 7.573 ms). **186/186 PASS**, maximum relative error **9.89e-06** (limit 1e-3). [Run log and build settings](logs/p4-v6-GTX1660SUPER-20261214.txt).
+
+<details>
+<summary>Original comparison, all 29 tuning trials and reproduction commands</summary>
+
+**Initial comparison.** I alternated which original ran first over six rounds. These results are separate from the final comparison.
+
+| Configuration | Naive ms | Median ms | Range ms | vs naive | Regs | Shared B | PASS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original v5 | 87.900 | 7.748 | 7.581–7.885 | 11.39× | 126 | 16,640 | 6/6 |
+| Original v6 | 88.489 | 7.985 | 7.927–8.535 | 10.97× | 128 | 33,280 | 6/6 |
+
+**Grid.** Three shuffled rounds per entry, including original controls. The P4 file keeps the v6 double buffer and the register prefetch. For a 64×8 input tile, 128 threads each load one float4 and all 256 threads reach the barrier. Smaller output tiles reduce reuse and increase the number of blocks. The best rectangular tile took 8.979 ms, slower than the best square tile (7.690 ms).
+
+| Configuration | Naive ms | Median ms | Range ms | vs naive | Regs | Shared B | PASS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 128×128, BK8, 32×64, b1 | 88.672 | 7.690 | 7.686–8.148 | 11.25× | 124 | 16,640 | 3/3 |
+| 128×128, BK8, 64×32, b2 | 86.099 | 7.742 | 7.730–8.150 | 11.11× | 124 | 16,640 | 3/3 |
+| Original v5 | 85.894 | 7.775 | 7.702–7.817 | 11.07× | 126 | 16,640 | 3/3 |
+| 128×128, BK8, 64×32, b1 | 89.093 | 7.999 | 7.626–8.072 | 11.26× | 122 | 16,640 | 3/3 |
+| 128×128, BK16, 32×64, b2 | 86.108 | 8.136 | 8.100–8.691 | 10.55× | 128 | 33,280 | 3/3 |
+| 128×128, BK16, 64×32, b1 | 86.002 | 8.192 | 8.162–8.204 | 10.50× | 130 | 33,280 | 3/3 |
+| 128×128, BK8, 32×64, b2 | 85.909 | 8.397 | 7.712–8.432 | 10.61× | 125 | 16,640 | 3/3 |
+| Original v6 | 86.742 | 8.492 | 7.794–8.530 | 10.30× | 128 | 33,280 | 3/3 |
+| 128×128, BK16, 64×32, b2 | 88.108 | 8.568 | 8.057–8.749 | 10.28× | 128 | 33,280 | 3/3 |
+| 128×128, BK16, 32×64, b1 | 89.892 | 8.609 | 8.254–8.820 | 10.43× | 132 | 33,280 | 3/3 |
+| 64×128, BK16, 32×32, b2 | 86.144 | 8.979 | 8.857–9.583 | 9.59× | 91 | 25,088 | 3/3 |
+| 128×64, BK16, 32×32, b2 | 86.021 | 9.290 | 9.230–10.403 | 9.18× | 91 | 25,088 | 3/3 |
+| 64×128, BK8, 32×32, b1 | 86.071 | 9.378 | 9.319–9.489 | 9.16× | 86 | 12,544 | 3/3 |
+| 64×128, BK8, 32×32, b2 | 89.164 | 9.522 | 9.352–10.115 | 9.36× | 86 | 12,544 | 3/3 |
+| 128×64, BK16, 32×32, b1 | 86.579 | 9.549 | 9.156–9.550 | 9.30× | 89 | 25,088 | 3/3 |
+| 128×64, BK8, 32×32, b1 | 89.133 | 9.827 | 9.691–10.494 | 8.70× | 86 | 12,544 | 3/3 |
+| 128×64, BK8, 32×32, b2 | 86.151 | 9.836 | 9.830–10.277 | 8.70× | 86 | 12,544 | 3/3 |
+| 64×128, BK16, 32×32, b1 | 85.982 | 10.174 | 8.829–10.632 | 9.30× | 89 | 25,088 | 3/3 |
+| 64×128, BK16, 16×64, b1 | 87.980 | 10.253 | 10.105–10.808 | 8.49× | 89 | 25,088 | 3/3 |
+| 64×128, BK16, 16×64, b2 | 86.114 | 10.303 | 10.207–10.812 | 8.36× | 93 | 25,088 | 3/3 |
+| 128×64, BK16, 16×64, b2 | 88.583 | 10.664 | 10.599–11.204 | 8.31× | 92 | 25,088 | 3/3 |
+| 64×128, BK8, 16×64, b2 | 86.214 | 10.893 | 10.619–12.159 | 7.91× | 84 | 12,544 | 3/3 |
+| 128×64, BK8, 16×64, b2 | 86.018 | 11.103 | 11.071–11.113 | 7.77× | 86 | 12,544 | 3/3 |
+| 64×128, BK8, 16×64, b1 | 88.499 | 11.138 | 10.916–11.329 | 7.94× | 84 | 12,544 | 3/3 |
+| 128×64, BK16, 16×64, b1 | 89.295 | 11.309 | 11.247–12.013 | 7.70× | 91 | 25,088 | 3/3 |
+| 128×64, BK8, 16×64, b1 | 87.330 | 11.712 | 11.085–12.559 | 7.61× | 86 | 12,544 | 3/3 |
+
+**Gate and reduction.** Three rounds per entry on the fastest grid configuration. The fast gate uses `__expf`. Fusion replaces K3 with FP32 atomic additions in K2 and clears the output on each timed call. Atomic accumulation order may vary.
+
+| Configuration | Naive ms | Median ms | Range ms | vs naive | Regs | Shared B | PASS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 128×128, BK8, 32×64, b1 + fusion | 89.687 | 7.628 | 7.570–8.095 | 11.83× | 124 | 16,640 | 3/3 |
+| 128×128, BK8, 32×64, b1 + `__expf` | 87.687 | 7.634 | 7.504–7.707 | 11.56× | 124 | 16,640 | 3/3 |
+| 128×128, BK8, 32×64, b1 + fusion + `__expf` | 88.283 | 7.698 | 7.597–8.018 | 11.47× | 124 | 16,640 | 3/3 |
+| 128×128, BK8, 32×64, b1 | 89.150 | 7.936 | 7.582–8.027 | 11.42× | 124 | 16,640 | 3/3 |
+
+**Padding.** Three rounds per entry. Removing the four extra floats in the shared X stride allows two 32 KiB allocations to fit per SM at BK16, but changes shared-memory access patterns.
+
+| Configuration | Naive ms | Median ms | Range ms | vs naive | Regs | Shared B | PASS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 128×128, BK16, 32×64, b2 + no padding | 90.645 | 7.834 | 7.784–8.154 | 11.63× | 127 | 32,768 | 3/3 |
+| 128×128, BK16, 64×32, b2 + no padding | 89.806 | 7.919 | 7.485–7.953 | 11.34× | 128 | 32,768 | 3/3 |
+| Original v6 | 88.577 | 8.116 | 7.754–8.121 | 11.09× | 128 | 33,280 | 3/3 |
+
+**Reproduction.** The P4 default fuses K2 and K3. To reproduce the close runner-up, compile the same file with `-DP4_FUSE=0`. Run the defaults below from the repository root with CUDA 12.9 on PATH. The log gives the complete compiler definitions for each trial. For the balanced comparison, build once per configuration and follow the logged `confirm` order.
+
+```bat
+scripts\run.bat versions\v5_warptile_bk16.cu 12
+scripts\run.bat versions\v6_combined.cu 12
+scripts\run.bat versions\p4\v6_tuned.cu 12
+```
+
+</details>
 
 ### P4 tuning on GTX 1660 SUPER · Dec 13, 2026 · dy_seo
 
