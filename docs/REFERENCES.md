@@ -19,6 +19,7 @@ The course requires citing everything we used: blogs, papers, code and AI tools.
 | NVIDIA CUDA C++ Programming Guide | all | Shared memory, warp shuffle, cp.async |
 | Team v1 implementation by wamos: [`versions/v1_base.cu`](../versions/v1_base.cu), main commit `96836a0`; P4 task in [`docs/ROLES.md`](ROLES.md) | dy_seo (P4) | Direct base for `v2_bk16.cu`; retained compute/gate/reduction pipeline and changed BK plus tile loading |
 | Team [v1](../versions/v1_base.cu) and [v5](../versions/v5_warptile_bk16.cu) at `162a22b`, plus the course harness in [judge.cuh](../course/judge.cuh) | dy_seo (P4) | Original controls, thread and warp mappings, K2/K3 reduction code and end-to-end validation for the Dec 13 sweep |
+| Team [v5](../versions/v5_warptile_bk16.cu), [v6](../versions/v6_combined.cu), [P4 sweep](../versions/p4/sweep.cuh) and [judge](../course/judge.cuh) at `ecf8834` | dy_seo (P4) | Dec 14 v6 tuning, original controls, loader mapping, gate and reduction variants, end-to-end verification |
 
 ## AI tools
 
@@ -31,3 +32,4 @@ The course requires citing everything we used: blogs, papers, code and AI tools.
 | Claude (Anthropic) | wamos (P1) | v5 partial combine: merged v2 BK16 tile loading into v3 warp tiling in `versions/v5_warptile_bk16.cu`; result interpretation (Turing vs Ampere), PR reviews, presentation notes (Dec 10–11, 2026) |
 | Claude (Anthropic) | wamos (P1) | v6 final combine: rewrote P3 double buffering in `versions/v6_combined.cu` (register prefetch + two shared buffers + one `__syncthreads` per tile) on top of v5; reviewed v4; Dec 14 laptop result tables (Dec 12–14, 2026) |
 | OpenAI Codex | dy_seo (P4) | Dec 13 sweep script, CUDA variants, index coverage checks, local GPU runs, log analysis and results table |
+| OpenAI Codex | dy_seo (P4) | Dec 14 v6 parameterization, index checks, CUDA builds, local benchmarks, occupancy query and results analysis |
