@@ -1,0 +1,75 @@
+==== versions\p4\v6_tuned.cu  Mon 14/12/2026 16:58:02.03 ==== 
+name, driver_version, temperature.gpu, power.draw [W], clocks.current.sm [MHz]
+NVIDIA GeForce RTX 3050 Laptop GPU, 621.47, 41.16, 22.33 W, 2077 MHz
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z21finish_columns_kernelPKfPf' for 'sm_86'
+ptxas info    : Function properties for _Z21finish_columns_kernelPKfPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 1 barriers, 1024 bytes smem, 368 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z22rownorm_partial_kernelPKfPf' for 'sm_86'
+ptxas info    : Function properties for _Z22rownorm_partial_kernelPKfPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 80 registers, used 1 barriers, 32768 bytes smem, 368 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z18matmul_gate_kernelPKfS0_S0_Pf' for 'sm_86'
+ptxas info    : Function properties for _Z18matmul_gate_kernelPKfS0_S0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 124 registers, used 1 barriers, 16640 bytes smem, 384 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z12naive_colsumPKfPf' for 'sm_86'
+ptxas info    : Function properties for _Z12naive_colsumPKfPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 8 registers, used 0 barriers, 368 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z13naive_rownormPKfS0_Pf' for 'sm_86'
+ptxas info    : Function properties for _Z13naive_rownormPKfS0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z12naive_rowmaxPKfPf' for 'sm_86'
+ptxas info    : Function properties for _Z12naive_rowmaxPKfPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 0 barriers, 368 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z10naive_gatePKfS0_Pf' for 'sm_86'
+ptxas info    : Function properties for _Z10naive_gatePKfS0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+ptxas info    : Compiling entry function '_Z10naive_gemmPKfS0_Pf' for 'sm_86'
+ptxas info    : Function properties for _Z10naive_gemmPKfS0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 0.000 ms
+v6_tuned.cu
+===== run 1 of 5 ===== 
+GPU     : NVIDIA GeForce RTX 3050 Laptop GPU (sm_86, 16 SMs, 4.0 GB)
+CUDA    : driver 13.5, runtime 13.5
+baseline:    68.387 ms
+yours   :     7.075 ms  (9.67x)
+check   : PASS  (max rel err 9.44e-06, tolerance 1e-03)
+===== run 2 of 5 ===== 
+GPU     : NVIDIA GeForce RTX 3050 Laptop GPU (sm_86, 16 SMs, 4.0 GB)
+CUDA    : driver 13.5, runtime 13.5
+baseline:    67.668 ms
+yours   :     7.150 ms  (9.46x)
+check   : PASS  (max rel err 9.61e-06, tolerance 1e-03)
+===== run 3 of 5 ===== 
+GPU     : NVIDIA GeForce RTX 3050 Laptop GPU (sm_86, 16 SMs, 4.0 GB)
+CUDA    : driver 13.5, runtime 13.5
+baseline:    67.682 ms
+yours   :     7.205 ms  (9.39x)
+check   : PASS  (max rel err 9.50e-06, tolerance 1e-03)
+===== run 4 of 5 ===== 
+GPU     : NVIDIA GeForce RTX 3050 Laptop GPU (sm_86, 16 SMs, 4.0 GB)
+CUDA    : driver 13.5, runtime 13.5
+baseline:    69.448 ms
+yours   :     7.166 ms  (9.69x)
+check   : PASS  (max rel err 9.55e-06, tolerance 1e-03)
+===== run 5 of 5 ===== 
+GPU     : NVIDIA GeForce RTX 3050 Laptop GPU (sm_86, 16 SMs, 4.0 GB)
+CUDA    : driver 13.5, runtime 13.5
+baseline:    68.594 ms
+yours   :     7.166 ms  (9.57x)
+check   : PASS  (max rel err 9.50e-06, tolerance 1e-03)
